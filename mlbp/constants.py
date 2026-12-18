@@ -20,7 +20,10 @@ BRODATZ_PLATES: tuple[str, ...] | None = None
 
 FEATURE_VERSION = 1  # bump when features change, invalidates cache/
 
-N_MAPS = 73
+N_STARTS = 8  # LBP starting points = maps per level
+N_MAPS = 73  # 1 + 8 + 64
+# np.pad mode for LBP borders: "constant" = zero padding, "edge" = replicate
+LBP_PADDING = "constant"
 STATS = ("mean", "var", "contrast")
 # map k -> columns 3k..3k+2 = [mean, var, contrast]
 # L0 = original (map 0), L1 = maps 1-8, L2 = maps 9-72
