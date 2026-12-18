@@ -26,8 +26,19 @@ python scripts/download_brodatz.py   # ~36 MB
 ```
 
 
-## TBD
-...
+## Setup
+
+```bash
+pip install -e ".[dev]"   # installs mlbp package (editable) + test tools
+pytest                    # run tests
+```
+
+## Layout
+
+- `mlbp/`: library code (data loading, LBP, features, LDA, evaluation, experiments)
+- `main.py`: entry point, runs the full pipeline (`python main.py [vistex brodatz usptex]`)
+- `scripts/`: dataset download scripts
+- `tests/`: unit tests
 
 
 
