@@ -1,7 +1,12 @@
-*.docx
-data/
-__pycache__/
+# folders
 *.egg-info/
-cache/
+__pycache__/
 
+data/
+cache/
+docs/
+
+# files
+*.log
+*.docx
 *_ignore.*
