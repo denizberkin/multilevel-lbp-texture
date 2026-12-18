@@ -1,6 +1,7 @@
 # folders
 *.egg-info/
 __pycache__/
+.vscode/
 
 data/
 cache/
