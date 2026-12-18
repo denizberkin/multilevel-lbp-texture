@@ -3,7 +3,7 @@
 Source: https://www.ux.uis.no/~tranden/brodatz.html
 40 classes x 10 crops from paper are built in data.py.
 
-Use by: python scripts/download_brodatz.py
+Usage: python scripts/download_brodatz.py
 """
 
 import re
