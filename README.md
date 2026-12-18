@@ -35,12 +35,32 @@ pytest                    # run tests
 
 ## Layout
 
-- `mlbp/`: library code (data loading, LBP, features, LDA, evaluation, experiments)
-- `main.py`: entry point, runs the full pipeline (`python main.py [vistex brodatz usptex]`)
-- `scripts/`: dataset download scripts
-- `tests/`: unit tests
+```
+main.py                 pipeline: load -> LBP features -> LDA -> results
+mlbp/
+├── constants.py        
+├── data.py             load_dataset(name)
+├── datasets/           vistex.py, usptex.py, brodatz.py
+├── preprocess.py       
+├── lbp.py              lbp_map, multilevel_maps -> (73, H, W)
+├── features.py         219 features (histogram stats)
+├── cache.py            read-write-cache features
+├── lda.py              
+├── evaluate.py         
+├── experiments.py      7 combinations x 2 feature sets
+└── results.py          tables, plots -> results/
+scripts/                dataset download and figure gen scripts
+tests/                  pytest
+data/raw/               downloaded datasets (git-ignored)
+cache/                  cached features (git-ignored)
+```
 
+## Working rules (preferably)
 
+- Each person works on their own branch and edits only their own files (listed below). Merge into `main` through a PR.
+- Only Part 1 edits `README.md`, `pyproject.toml` and `main.py`.
+- Library code goes in `mlbp/`, the entry point is `main.py`, download scripts in `scripts/`, tests in `tests/`. Import as `from mlbp.features import extract_features`.
+- No external LBP or LDA implementations in the pipeline (the assignment requires everything from scratch). Libraries may be used in tests for comparison only.
 
 ## Reference
 
