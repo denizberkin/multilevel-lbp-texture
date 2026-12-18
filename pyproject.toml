@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mlbp"
+version = "0.1.0"
+description = "Replication of Multi-level LBP texture classification (Backes, EUSIPCO 2024)"
+requires-python = ">=3.10"
+dependencies = ["numpy", "pillow"]
+
+[project.optional-dependencies]
+# scikit-learn to compare against our own LDA
+dev = ["pytest", "scikit-learn", "matplotlib"]
+
+[tool.setuptools]
+packages = ["mlbp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
