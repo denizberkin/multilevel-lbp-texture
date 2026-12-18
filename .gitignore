@@ -1,3 +1,7 @@
 *.docx
 data/
 __pycache__/
+*.egg-info/
+cache/
+
+*_ignore.*
