@@ -14,8 +14,8 @@ def main(datasets: list[str]) -> None:
         if cached:
             x, y = cached
         else:
-            images, y = load_dataset(name)  # read raw + preprocess (grayscale, tiles/crops)
-            x = extract_all(images)         # per image: 73 LBP maps -> histogram stats -> 219
+            images, y = load_dataset(name)  # read raw + grayscale, tiles/crops
+            x = extract_all(images)         # 73 LBP maps -> histogram stats -> 219
             cache.save(name, x, y)
 
         scores = experiments.run(x, y)      # LDA on 7 combinations x 2 feature sets
