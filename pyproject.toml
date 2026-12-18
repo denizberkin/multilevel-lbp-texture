@@ -13,8 +13,8 @@ dependencies = ["numpy", "pillow"]
 # scikit-learn to compare against our own LDA
 dev = ["pytest", "scikit-learn", "matplotlib"]
 
-[tool.setuptools]
-packages = ["mlbp"]
+[tool.setuptools.packages.find]
+include = ["mlbp*"]   # finds mlbp and all its subpackages
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
