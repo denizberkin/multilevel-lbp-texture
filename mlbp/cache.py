@@ -6,9 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-from mlbp.features import FEATURE_VERSION
-
-CACHE_DIR = Path(__file__).resolve().parent.parent / "cache"
+from mlbp.constants import CACHE_DIR, FEATURE_VERSION
 
 
 def _path(dataset: str) -> Path:
