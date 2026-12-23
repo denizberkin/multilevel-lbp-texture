@@ -4,7 +4,7 @@
 
 *ITU BLG527E Machine Learning term project code, containing an implementation of multi-level LBP histogram features with LDA classification.*
 
-Link to paper [PDF](https://eurasip.org/Proceedings/Eusipco/Eusipco2024/pdfs/0000466.pdf), [pdf in repo](paper/backer2024_multilevel_lbp.pdf).
+Link to paper [PDF](https://eurasip.org/Proceedings/Eusipco/Eusipco2024/pdfs/0000466.pdf), [pdf in repo](paper/backes2024_multilevel_lbp.pdf).
 
 
 ## Datasets
