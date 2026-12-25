@@ -24,15 +24,15 @@ Person 2 – Feature extraction
 Main objective: Convert the LBP maps into numerical feature vectors.
 
 Tasks
-- [ ] Receive the 73 maps from Person 1.
-- [ ] Calculate a 256-bin histogram for each map.
-- [ ] Extract mean and variance.
-- [ ] Implement contrast.
-- [ ] Generate 146-feature vectors (mean + variance).
-- [ ] Generate 219-feature vectors (mean + variance + contrast).
-- [ ] Implement the seven combinations of Original, Level 1, and Level 2.
-- [ ] Test the feature extraction on sample images.
-- [ ] Save feature vectors for Person 3.
+- [x] Receive the 73 maps from Person 1.
+- [x] Calculate a 256-bin histogram for each map.
+- [x] Extract mean and variance.
+- [x] Implement contrast.
+- [x] Generate 146-feature vectors (mean + variance).
+- [x] Generate 219-feature vectors (mean + variance + contrast).
+- [x] Implement the seven combinations of Original, Level 1, and Level 2.
+- [x] Test the feature extraction on sample images.
+- [x] Save feature vectors for Person 3.
 Requirements
 - Python
 - NumPy
