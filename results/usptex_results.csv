@@ -1,0 +1,15 @@
+dataset,table,id,levels,n_features,ours_pct,paper_pct,diff_pct
+usptex,table1,1,L0,2,16.27,16.27,+0.00
+usptex,table1,2,L1,16,68.06,68.32,-0.26
+usptex,table1,3,L0+L1,18,78.23,78.05,+0.18
+usptex,table1,4,L2,128,89.14,87.57,+1.57
+usptex,table1,5,L0+L2,130,92.19,91.01,+1.18
+usptex,table1,6,L1+L2,144,90.05,89.01,+1.04
+usptex,table1,7,L0+L1+L2,146,92.67,91.93,+0.74
+usptex,table2,1,L0,3,14.92,14.92,+0.00
+usptex,table2,2,L1,24,70.81,70.64,+0.17
+usptex,table2,3,L0+L1,27,80.02,79.76,+0.26
+usptex,table2,4,L2,192,89.01,88.18,+0.83
+usptex,table2,5,L0+L2,195,92.06,91.71,+0.35
+usptex,table2,6,L1+L2,216,91.19,90.05,+1.14
+usptex,table2,7,L0+L1+L2,219,93.63,92.98,+0.65

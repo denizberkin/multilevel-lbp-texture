@@ -72,3 +72,41 @@ def test_evaluate_rejects_singleton_class():
     y = np.array([0, 0, 1, 1, 2], dtype=np.int64)
     with pytest.raises(ValueError):
         evaluate(X, y)
+
+
+def test_stratified_kfold_balances_uneven_class_counts():
+    # Like USPTex: 191 classes x 12 samples across 10 folds (2292 samples total).
+    y = np.repeat(np.arange(191, dtype=np.int64), 12)
+    splits = stratified_kfold_indices(y, n_splits=10, seed=42)
+    assert len(splits) == 10
+
+    fold_sizes = []
+    seen_test = []
+    for train_idx, test_idx in splits:
+        assert len(np.intersect1d(train_idx, test_idx)) == 0
+        _, counts = np.unique(y[test_idx], return_counts=True)
+        assert len(counts) == 191
+        assert np.all((counts == 1) | (counts == 2))
+        fold_sizes.append(len(test_idx))
+        seen_test.append(test_idx)
+
+    assert max(fold_sizes) - min(fold_sizes) <= 1
+    assert np.array_equal(np.sort(np.concatenate(seen_test)), np.arange(len(y)))
+
+
+def test_evaluate_defaults_to_loocv():
+    rng = np.random.default_rng(23)
+    X = np.vstack([
+        rng.normal([0.0, 0.0], 0.8, size=(11, 2)),
+        rng.normal([1.2, 1.2], 0.8, size=(12, 2)),
+    ])
+    y = np.array([0] * 11 + [1] * 12, dtype=np.int64)
+
+    assert evaluate(X, y) == evaluate(X, y, loocv=True, priors="equal")
+
+
+def test_evaluate_rejects_conflicting_loocv_and_n_splits():
+    X = np.zeros((10, 2))
+    y = np.array([0] * 5 + [1] * 5, dtype=np.int64)
+    with pytest.raises(ValueError):
+        evaluate(X, y, loocv=True, n_splits=5)

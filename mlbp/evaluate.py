@@ -18,6 +18,7 @@ def stratified_kfold_indices(
     fold_ids = np.empty(n_samples, dtype=np.int64)
     rng = np.random.default_rng(seed)
 
+    offset = 0
     for cls in np.unique(y_arr):
         cls_idx = np.where(y_arr == cls)[0]
         if len(cls_idx) < n_splits:
@@ -26,7 +27,8 @@ def stratified_kfold_indices(
                 f"fewer than n_splits={n_splits}"
             )
         perm = rng.permutation(cls_idx)
-        fold_ids[perm] = np.arange(len(perm)) % n_splits
+        fold_ids[perm] = (np.arange(len(perm)) + offset) % n_splits
+        offset = (offset + len(perm)) % n_splits
 
     all_idx = np.arange(n_samples, dtype=np.int64)
     splits: list[tuple[NDArray[np.int64], NDArray[np.int64]]] = []
@@ -52,12 +54,16 @@ def loocv_indices(
 def evaluate(
     x: NDArray[np.float64],
     y: NDArray[np.int64],
-    n_splits: int = 10,
+    n_splits: int | None = None,
     seed: int = 42,
     reg: float = 0.0,
-    loocv: bool = False,
+    loocv: bool | None = None,
+    priors: str = "equal",
 ) -> float:
-    """Evaluate LDA accuracy in [0, 1] using stratified k-fold CV or LOOCV."""
+    """Evaluate LDA accuracy in [0, 1] using LOOCV (default) or stratified k-fold CV."""
+    if loocv is True and n_splits is not None:
+        raise ValueError("Cannot specify both loocv=True and n_splits")
+
     x_arr = np.asarray(x, dtype=np.float64)
     y_arr = np.asarray(y, dtype=np.int64)
     if x_arr.ndim != 2:
@@ -76,15 +82,16 @@ def evaluate(
             f"Every class must have at least 2 samples, got minimum {min_class_count}"
         )
 
-    if loocv:
+    use_loocv = (n_splits is None) if loocv is None else loocv
+    if use_loocv:
         splits = loocv_indices(len(y_arr))
     else:
-        k = min(n_splits, min_class_count)
+        k = min(n_splits if n_splits is not None else 10, min_class_count)
         splits = stratified_kfold_indices(y_arr, n_splits=k, seed=seed)
 
     preds = np.empty_like(y_arr)
     for train_idx, test_idx in splits:
-        clf = LDA(reg=reg)
+        clf = LDA(priors=priors, reg=reg)
         clf.fit(x_arr[train_idx], y_arr[train_idx])
         preds[test_idx] = clf.predict(x_arr[test_idx])
 

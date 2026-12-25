@@ -85,19 +85,77 @@ def test_matches_closed_form_bayes_lda():
 
     classes = np.unique(y)
     means = np.vstack([X[y == k].mean(axis=0) for k in classes])
-    priors = np.array([np.mean(y == k) for k in classes])
     Xc = X - means[y]
     cov_w = (Xc.T @ Xc) / (len(X) - len(classes))
     inv_cov = np.linalg.inv(cov_w)
 
-    expected_scores = np.column_stack([
-        X @ (inv_cov @ means[k]) - 0.5 * (means[k] @ inv_cov @ means[k]) + np.log(priors[k])
+    for mode, priors in [
+        ("equal", np.full(len(classes), 1.0 / len(classes))),
+        ("empirical", np.array([np.mean(y == k) for k in classes])),
+    ]:
+        expected_scores = np.column_stack([
+            X @ (inv_cov @ means[k]) - 0.5 * (means[k] @ inv_cov @ means[k]) + np.log(priors[k])
+            for k in range(len(classes))
+        ])
+        clf = LDA(priors=mode).fit(X, y)
+        assert np.allclose(clf.decision_function(X), expected_scores, atol=1e-10)
+        assert np.array_equal(clf.predict(X), classes[np.argmax(expected_scores, axis=1)])
+
+
+def test_equal_priors_ignore_class_imbalance():
+    rng = np.random.default_rng(9)
+    X = np.vstack([
+        rng.normal(0.0, 1.0, size=(11, 3)),
+        rng.normal(0.5, 1.0, size=(12, 3)),
+    ])
+    y = np.array([0] * 11 + [1] * 12, dtype=np.int64)
+
+    clf_equal = LDA().fit(X, y)
+    assert np.allclose(clf_equal.priors_, [0.5, 0.5])
+
+    clf_emp = LDA(priors="empirical").fit(X, y)
+    assert np.allclose(clf_emp.priors_, [11 / 23, 12 / 23])
+
+    with pytest.raises(ValueError):
+        LDA(priors="bad")
+
+
+def test_matches_pinv_on_singular_data():
+    rng = np.random.default_rng(7)
+    n_classes, per_class, n_base = 4, 20, 6
+    xs, ys = [], []
+    for k in range(n_classes):
+        center = rng.normal(loc=k * 1.2, scale=0.8, size=n_base)
+        xs.append(rng.normal(loc=center, scale=0.9, size=(per_class, n_base)))
+        ys.append(np.full(per_class, k, dtype=np.int64))
+    X_base = np.vstack(xs)
+    y = np.concatenate(ys)
+
+    # Add exact linear/affine dependencies (mirroring the 28 dependent L2 means).
+    dep1 = X_base[:, 0] + 2.0 * X_base[:, 1]
+    dep2 = -0.5 * X_base[:, 2] + 3.0 * X_base[:, 3] - 4.0
+    dep3 = X_base[:, 4] - X_base[:, 5]
+    X = np.column_stack([X_base, dep1, dep2, dep3])
+
+    classes = np.unique(y)
+    means = np.vstack([X[y == k].mean(axis=0) for k in classes])
+    Xc = X - means[y]
+    cov_w = (Xc.T @ Xc) / (len(X) - len(classes))
+    pinv_cov = np.linalg.pinv(cov_w)
+    priors = np.full(len(classes), 1.0 / len(classes))
+
+    pinv_scores = np.column_stack([
+        X @ (pinv_cov @ means[k]) - 0.5 * (means[k] @ pinv_cov @ means[k]) + np.log(priors[k])
         for k in range(len(classes))
     ])
 
     clf = LDA().fit(X, y)
-    assert np.allclose(clf.decision_function(X), expected_scores, atol=1e-10)
-    assert np.array_equal(clf.predict(X), classes[np.argmax(expected_scores, axis=1)])
+    svd_scores = clf.decision_function(X)
+
+    svd_rel = svd_scores - svd_scores.max(axis=1, keepdims=True)
+    pinv_rel = pinv_scores - pinv_scores.max(axis=1, keepdims=True)
+    assert np.allclose(svd_rel, pinv_rel, atol=1e-8)
+    assert np.array_equal(clf.predict(X), classes[np.argmax(pinv_scores, axis=1)])
 
 
 def test_matches_sklearn_lda():
@@ -110,6 +168,6 @@ def test_matches_sklearn_lda():
     for loader in (datasets.load_iris, datasets.load_wine):
         data = loader()
         X, y = data.data, data.target
-        ours = LDA().fit(X, y).predict(X)
+        ours = LDA(priors="empirical").fit(X, y).predict(X)
         sk = LinearDiscriminantAnalysis(solver="svd").fit(X, y).predict(X)
         assert np.mean(ours == sk) >= 0.99

@@ -9,11 +9,21 @@ _STD_EPS = 1e-12
 class LDA:
     """Multi-class Linear Discriminant Analysis via SVD (or regularized covariance)."""
 
-    def __init__(self, reg: float = 0.0, tol: float = 1e-4) -> None:
+    def __init__(
+        self,
+        priors: str = "equal",
+        reg: float = 0.0,
+        tol: float = 1e-4,
+    ) -> None:
+        if priors not in ("equal", "empirical"):
+            raise ValueError(
+                f"priors must be 'equal' or 'empirical', got {priors!r}"
+            )
         if not 0.0 <= reg <= 1.0:
             raise ValueError(f"reg must be in [0.0, 1.0], got {reg}")
         if tol <= 0.0:
             raise ValueError(f"tol must be > 0, got {tol}")
+        self.priors = priors
         self.reg = float(reg)
         self.tol = float(tol)
 
@@ -37,7 +47,10 @@ class LDA:
         n_classes = len(classes)
 
         self.classes_ = classes
-        self.priors_ = counts.astype(np.float64) / float(n_samples)
+        if self.priors == "equal":
+            self.priors_ = np.full(n_classes, 1.0 / float(n_classes), dtype=np.float64)
+        else:
+            self.priors_ = counts.astype(np.float64) / float(n_samples)
         self.means_ = np.zeros((n_classes, n_features), dtype=np.float64)
         np.add.at(self.means_, inverse_idx, X_arr)
         self.means_ /= counts[:, None]
