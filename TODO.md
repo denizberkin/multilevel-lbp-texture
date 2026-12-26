@@ -51,16 +51,16 @@ Person 3 – Dataset, classification and evaluation
 Main objective: Train the classifier and reproduce the paper's experiments.
 
 Tasks
-- [ ] Obtain and organize Brodatz, Vistex, and USPTex.
-- [ ] Prepare the image-loading and label-management functions.
-- [ ] Determine the training/testing split.
-- [ ] Implement LDA using scikit-learn.
-- [ ] Receive feature vectors from Person 2.
-- [ ] Train and test the classifier.
-- [ ] Run the 14 configurations on each dataset (42 experiments total).
-- [ ] Calculate classification accuracy.
-- [ ] Compare results with the paper.
-- [ ] Generate result tables and plots.
+- [x] Obtain and organize Brodatz, Vistex, and USPTex.
+- [x] Prepare the image-loading and label-management functions.
+- [x] Determine the training/testing split.
+- [x] Implement LDA using scikit-learn.
+- [x] Receive feature vectors from Person 2.
+- [x] Train and test the classifier.
+- [x] Run the 14 configurations on each dataset (42 experiments total).
+- [x] Calculate classification accuracy.
+- [x] Compare results with the paper.
+- [x] Generate result tables and plots.
 Requirements
 - Python
 - scikit-learn

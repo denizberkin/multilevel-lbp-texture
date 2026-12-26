@@ -13,8 +13,11 @@ from mlbp.constants import COMBINATIONS, DATASETS, FEATURE_SETS, PAPER, RESULTS_
 from mlbp.features import columns
 
 
-def _build_rows(dataset: str, results: dict) -> list[dict]:
-    paper_idx = DATASETS.index(dataset) if dataset in DATASETS else None
+def _build_rows(
+    dataset: str, results: dict, paper_dataset: str | None = None
+) -> list[dict]:
+    paper_key = paper_dataset or dataset
+    paper_idx = DATASETS.index(paper_key) if paper_key in DATASETS else None
     rows: list[dict] = []
     for table in FEATURE_SETS:
         stats = FEATURE_SETS[table]
@@ -151,12 +154,17 @@ def _print_summary(dataset: str, rows: list[dict]) -> None:
         )
 
 
-def save(dataset: str, results: dict, out_dir: Path | None = None) -> None:
+def save(
+    dataset: str,
+    results: dict,
+    out_dir: Path | None = None,
+    paper_dataset: str | None = None,
+) -> None:
     """Tables (vs. the paper's numbers) and plots into results/."""
     target_dir = out_dir or RESULTS_DIR
     target_dir.mkdir(parents=True, exist_ok=True)
 
-    rows = _build_rows(dataset, results)
+    rows = _build_rows(dataset, results, paper_dataset=paper_dataset)
     _write_csv(target_dir / f"{dataset}_results.csv", rows)
     _write_markdown(target_dir / f"{dataset}_results.md", dataset, rows)
     _write_plot(target_dir / f"{dataset}_comparison.png", dataset, rows)

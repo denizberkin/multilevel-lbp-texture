@@ -48,3 +48,26 @@ def test_save_handles_unknown_dataset(tmp_path):
     assert len(rows) == 14
     assert rows[0]["paper_pct"] == ""
     assert "N/A" in md_path.read_text(encoding="utf-8")
+
+
+def test_save_supports_paper_dataset_override(tmp_path):
+    results.save(
+        "brodatz_subset40",
+        _fake_scores(),
+        out_dir=tmp_path,
+        paper_dataset="brodatz",
+    )
+
+    csv_path = tmp_path / "brodatz_subset40_results.csv"
+    md_path = tmp_path / "brodatz_subset40_results.md"
+    png_path = tmp_path / "brodatz_subset40_comparison.png"
+
+    for p in (csv_path, md_path, png_path):
+        assert p.exists()
+        assert p.stat().st_size > 0
+
+    with csv_path.open(encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    assert len(rows) == 14
+    assert rows[0]["paper_pct"] == "52.25"
+    assert "99.25" in md_path.read_text(encoding="utf-8")
