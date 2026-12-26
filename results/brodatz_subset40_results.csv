@@ -1,0 +1,15 @@
+dataset,table,id,levels,n_features,ours_pct,paper_pct,diff_pct
+brodatz_subset40,table1,1,L0,2,50.50,52.25,-1.75
+brodatz_subset40,table1,2,L1,16,90.50,92.75,-2.25
+brodatz_subset40,table1,3,L0+L1,18,92.00,95.75,-3.75
+brodatz_subset40,table1,4,L2,128,98.25,99.25,-1.00
+brodatz_subset40,table1,5,L0+L2,130,98.25,99.25,-1.00
+brodatz_subset40,table1,6,L1+L2,144,97.25,98.75,-1.50
+brodatz_subset40,table1,7,L0+L1+L2,146,98.75,99.25,-0.50
+brodatz_subset40,table2,1,L0,3,55.75,54.50,+1.25
+brodatz_subset40,table2,2,L1,24,90.75,92.50,-1.75
+brodatz_subset40,table2,3,L0+L1,27,95.00,97.25,-2.25
+brodatz_subset40,table2,4,L2,192,98.00,99.25,-1.25
+brodatz_subset40,table2,5,L0+L2,195,98.50,99.50,-1.00
+brodatz_subset40,table2,6,L1+L2,216,97.75,99.00,-1.25
+brodatz_subset40,table2,7,L0+L1+L2,219,99.50,99.25,+0.25
