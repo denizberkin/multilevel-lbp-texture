@@ -1,5 +1,3 @@
-"""Save experiment comparison tables (CSV, Markdown) and plots to results/."""
-
 import csv
 from pathlib import Path
 
@@ -9,7 +7,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from mlbp.constants import COMBINATIONS, DATASETS, FEATURE_SETS, PAPER, RESULTS_DIR
+from mlbp.constants import COMBINATIONS, FEATURE_SETS, PAPER, PAPER_COLUMNS, RESULTS_DIR
 from mlbp.features import columns
 
 
@@ -17,7 +15,7 @@ def _build_rows(
     dataset: str, results: dict, paper_dataset: str | None = None
 ) -> list[dict]:
     paper_key = paper_dataset or dataset
-    paper_idx = DATASETS.index(paper_key) if paper_key in DATASETS else None
+    paper_idx = PAPER_COLUMNS.index(paper_key) if paper_key in PAPER_COLUMNS else None
     rows: list[dict] = []
     for table in FEATURE_SETS:
         stats = FEATURE_SETS[table]
@@ -140,7 +138,10 @@ def _write_plot(path: Path, dataset: str, rows: list[dict]) -> None:
 
 def _print_summary(dataset: str, rows: list[dict]) -> None:
     print(f"\n=== {dataset} ===")
-    print(f"{'Table':<8} {'Id':>2} {'Levels':<10} {'Feat':>4} {'Ours%':>7} {'Paper%':>7} {'Diff':>7}")
+    print(
+        f"{'Table':<8} {'Id':>2} {'Levels':<10} {'Feat':>4} "
+        f"{'Ours%':>7} {'Paper%':>7} {'Diff':>7}"
+    )
     for row in rows:
         paper_str = (
             f"{row['paper_pct']:7.2f}" if row["paper_pct"] is not None else "    N/A"
