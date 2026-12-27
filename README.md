@@ -4,7 +4,7 @@
 
 *ITU BLG527E Machine Learning term project code, containing an implementation of multi-level LBP histogram features with LDA classification.*
 
-Link to paper [PDF](https://eurasip.org/Proceedings/Eusipco/Eusipco2024/pdfs/0000466.pdf), [pdf in repo](paper/backes2024_multilevel_lbp.pdf). Our write-up: [method](method.md), [report](report/main.tex), [slides](presentation/main.tex).
+Link to paper [PDF](https://eurasip.org/Proceedings/Eusipco/Eusipco2024/pdfs/0000466.pdf), [pdf in repo](paper/backes2024_multilevel_lbp.pdf). Our write-up: [method](METHOD.md), [report](report/main.tex), [slides](presentation/main.tex).
 
 
 ## Method
@@ -16,7 +16,7 @@ Link to paper [PDF](https://eurasip.org/Proceedings/Eusipco/Eusipco2024/pdfs/000
 
 ![image -> 73 LBP maps -> 219 numbers -> LDA -> prediction](figures/slides/pipeline.png)
 
-Step by step with figures: [method.md](method.md).
+Step by step with figures: [METHOD.md](METHOD.md).
 
 
 ## Results
