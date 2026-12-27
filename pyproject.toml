@@ -7,11 +7,11 @@ name = "mlbp"
 version = "0.1.0"
 description = "Replication of Multi-level LBP texture classification (Backes, EUSIPCO 2024)"
 requires-python = ">=3.10"
-dependencies = ["numpy", "pillow"]
+dependencies = ["numpy", "pillow", "matplotlib"]
 
 [project.optional-dependencies]
 # scikit-learn to compare against our own LDA
-dev = ["pytest", "scikit-learn", "matplotlib"]
+dev = ["pytest", "scikit-learn"]
 
 [tool.setuptools.packages.find]
 include = ["mlbp*"]   # finds mlbp and all its subpackages

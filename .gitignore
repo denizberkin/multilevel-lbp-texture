@@ -10,4 +10,4 @@ docs/
 # files
 *.log
 *.docx
-*_ignore.*
+*_ignore*
