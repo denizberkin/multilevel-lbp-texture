@@ -1,0 +1,353 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{cite}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{../figures/}}
+
+\newcommand{\up}[1]{\textcolor{black}{#1}}
+\newcommand{\lo}[1]{\textcolor{gray}{#1}}
+
+\begin{document}
+
+\title{Re-implementing Texture Classification\\with Multi-level Local Binary Patterns}
+
+\author{
+\IEEEauthorblockN{Author One, Author Two, Author Three}
+\IEEEauthorblockA{BLG527E Machine Learning, Istanbul Technical University\\
+Istanbul, Turkey}
+}
+
+\maketitle
+
+\begin{abstract}
+We re-implement, from scratch, the texture classification method of
+Backes~\cite{backes2024}. Each grayscale image is turned into 73 images: itself,
+8 local binary pattern (LBP) maps, and 64 LBP maps of those maps. A few histogram
+statistics of every map form the feature vector, which is classified with linear
+discriminant analysis (LDA) under leave-one-out validation. On USPTex, the only
+dataset used in full by the paper, our accuracies are within 1.6 percentage points
+(pp) of all 14 reported values, and our best result (93.63\%) is slightly above the
+paper's (92.98\%). On Vistex and Brodatz the paper uses unlisted class subsets; with
+random subsets we stay within 4~pp on Brodatz and up to 10~pp below on Vistex, and
+we show that this gap depends strongly on which classes are picked.
+\end{abstract}
+
+\begin{IEEEkeywords}
+local binary patterns, texture classification, linear discriminant analysis
+\end{IEEEkeywords}
+
+\section{Introduction}
+Texture classification assigns an image of a surface (bark, fabric, sand, \dots)
+to one of a set of known texture classes. It is a classic pattern recognition task
+and a good test of hand-made features: the classes differ in small, repeated
+local structures rather than in object shape.
+
+The local binary pattern (LBP) operator~\cite{ojala2002} describes each pixel by
+comparing it to its 8 neighbours. The usual approach builds one LBP code map and
+uses its histogram as the feature vector. Backes~\cite{backes2024} observes that
+the code of a pixel depends on which neighbour is read first, so the same image
+gives 8 different maps. Each map is again an image, so LBP can be applied to it
+too. This gives two \emph{levels} of maps. Instead of full histograms, the method
+keeps only 2 or 3 numbers per map (mean, variance, contrast), so the final vector
+is short (at most 219 values) and a simple linear classifier, LDA, is enough.
+
+Our goal is to reproduce the paper's Tables~I and~II~\cite{backes2024}: the accuracy of 7
+combinations of levels, with 2 or 3 features per map, on three standard datasets.
+All code (LBP, features, LDA, validation) is written by us in Python with NumPy.
+
+\section{Methodology}
+
+\subsection{Local binary patterns with 8 starting points}
+For a pixel with gray value $g_c$ and neighbours $g_0,\dots,g_7$ read clockwise,
+the LBP code is
+\begin{equation}
+  \mathrm{LBP} = \sum_{p=0}^{7} s(g_p - g_c)\,2^p, \qquad
+  s(x)=\begin{cases}1 & x\ge 0\\ 0 & x<0\end{cases}
+\end{equation}
+which is a number in $0..255$. Applied to every pixel, it gives an LBP map of the
+same size as the image. The paper does not say which neighbour is $g_0$; we start
+from the top-left one and use each of the 8 neighbours in turn as $g_0$
+(Fig.~\ref{fig:lbp}). Changing the starting neighbour is the same as rotating
+the 8 bits of the code, so the 8 maps hold the same comparisons but give them
+different weights. Border pixels are compared with zeros (zero padding), so maps
+keep the image size.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.55cm,y=0.55cm,font=\footnotesize]
+  \def\vals{{{90,120,60},{70,100,140},{100,40,110}}}
+  \foreach \r in {0,1,2} \foreach \c in {0,1,2} {
+    \pgfmathsetmacro{\v}{\vals[\r][\c]}
+    \draw[gray] (\c,-\r) rectangle ++(1,-1);
+    \node at (\c+0.5,-\r-0.5) {\pgfmathprintnumber{\v}};
+  }
+  \fill[blue!15] (1,-1) rectangle (2,-2); \node at (1.5,-1.5) {100};
+  \draw[gray] (1,-1) rectangle (2,-2);
+  \draw[-latex] (3.4,-1.5) -- node[above] {$\ge 100$?} (5.4,-1.5);
+  \foreach \b/\r/\c in {0/0/0,1/0/1,0/0/2,1/1/2,1/2/2,0/2/1,1/2/0,0/1/0} {
+    \draw[gray] (5.8+\c,-\r) rectangle ++(1,-1);
+    \node at (6.3+\c,-\r-0.5) {\b};
+  }
+  \fill[gray!20] (6.8,-1) rectangle (7.8,-2);
+  \draw[gray] (6.8,-1) rectangle (7.8,-2);
+  \node[align=left,anchor=west] at (9.2,-0.6) {start 0: $01011010_2 = 90$};
+  \node[align=left,anchor=west] at (9.2,-1.5) {start 1: $00101101_2 = 45$};
+  \node[align=left,anchor=west] at (9.2,-2.4) {\dots\ 8 codes per pixel};
+\end{tikzpicture}
+\caption{One pixel, its 8 neighbour comparisons, and two of its 8 codes. The bits
+are read clockwise from the starting neighbour; the first bit has weight $2^0$.}
+\label{fig:lbp}
+\end{figure}
+
+\begin{table*}[t]
+\centering
+\caption{Accuracy (\%) of the 7 level combinations. 0: original image, 1 and 2:
+level-1 and level-2 maps. Paper values in gray.}
+\label{tab:results}
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}cl cc cc cc @{\hspace{12pt}} cc cc cc@{}}
+\toprule
+& & \multicolumn{6}{c}{Mean, variance (paper's Table I)}
+  & \multicolumn{6}{c}{Mean, variance, contrast (paper's Table II)} \\
+\cmidrule(lr){3-8}\cmidrule(l{12pt}){9-14}
+& & \multicolumn{2}{c}{Vistex} & \multicolumn{2}{c}{Brodatz}
+  & \multicolumn{2}{c}{USPTex}
+  & \multicolumn{2}{c}{Vistex} & \multicolumn{2}{c}{Brodatz}
+  & \multicolumn{2}{c}{USPTex} \\
+Id & Levels & ours & \lo{paper} & ours & \lo{paper} & ours & \lo{paper}
+   & ours & \lo{paper} & ours & \lo{paper} & ours & \lo{paper} \\
+\midrule
+1 & 0     & 36.23 & \lo{38.43} & 50.50 & \lo{52.25} & 16.27 & \lo{16.27}
+          & 37.96 & \lo{38.31} & 55.75 & \lo{54.50} & 14.92 & \lo{14.92} \\
+2 & 1     & 70.49 & \lo{80.09} & 90.50 & \lo{92.75} & 68.06 & \lo{68.32}
+          & 76.62 & \lo{80.79} & 90.75 & \lo{92.50} & 70.81 & \lo{70.64} \\
+3 & 0+1   & 80.44 & \lo{90.28} & 92.00 & \lo{95.75} & 78.23 & \lo{78.05}
+          & 85.53 & \lo{91.78} & 95.00 & \lo{97.25} & 80.02 & \lo{79.76} \\
+4 & 2     & 92.36 & \lo{97.69} & 98.25 & \lo{99.25} & 89.14 & \lo{87.57}
+          & 93.63 & \lo{98.26} & 98.00 & \lo{99.25} & 89.01 & \lo{88.18} \\
+5 & 0+2   & 93.63 & \lo{98.84} & 98.25 & \lo{99.25} & 92.19 & \lo{91.01}
+          & 94.68 & \lo{99.31} & 98.50 & \lo{99.50} & 92.06 & \lo{91.71} \\
+6 & 1+2   & 93.29 & \lo{97.92} & 97.25 & \lo{98.75} & 90.05 & \lo{89.01}
+          & 94.21 & \lo{98.61} & 97.75 & \lo{99.00} & 91.19 & \lo{90.05} \\
+7 & 0+1+2 & 93.98 & \lo{99.19} & 98.75 & \lo{99.25} & 92.67 & \lo{91.93}
+          & \textbf{95.60} & \lo{99.54} & \textbf{99.50} & \lo{99.25}
+          & \textbf{93.63} & \lo{92.98} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Multi-level maps}
+Level~0 is the grayscale image. Level~1 is its 8 LBP maps. Level~2 applies the
+same 8 LBP operators to every level-1 map, which gives 64 maps. In total one image
+gives $1+8+64=73$ images (Fig.~\ref{fig:levels}). Level~1 maps show local edges;
+level~2 maps describe how those edge patterns change from pixel to pixel.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{levels}
+\caption{A USPTex image, one of its level-1 maps, one level-2 map, and their
+histograms. The peak at 255 comes from flat regions, where every neighbour equals
+the centre.}
+\label{fig:levels}
+\end{figure}
+
+\subsection{Histogram features}
+Let $p(i)$ be the fraction of pixels of a map with value $i\in\{0,\dots,255\}$.
+From each map we compute
+\begin{equation}
+  \mu=\sum_i i\,p(i),\quad
+  \sigma^2=\sum_i (i-\mu)^2\,p(i),\quad
+  c=\sum_i i^2\,p(i).
+\end{equation}
+The paper's Table~I uses $(\mu,\sigma^2)$, 2 values per map, so all 73 maps give
+146 features. Its Table~II adds the contrast $c$, which gives 219 features. The paper
+does not define contrast. We use the second moment $c$ above. It gives exactly the
+paper's numbers on USPTex for level~0 (Section~\ref{sec:results}), and it equals
+$\sigma^2+\mu^2$, so it adds the square of the mean as a new, non-linear feature.
+
+The paper notes that energy and entropy are redundant across maps. Our
+implementation shows why: a new starting point only renames the codes (a bit
+rotation is a one-to-one mapping of $0..255$), so the 8 level-1 histograms have the
+same bin heights in a different order. Any statistic that ignores the order of
+the bins, such as energy or entropy, is the same for all 8 maps, while the mean
+and variance, which depend on the code values, differ.
+
+
+\subsection{Linear discriminant analysis}
+LDA models each class $k$ as a Gaussian with its own mean $\boldsymbol\mu_k$ and a
+covariance matrix $\Sigma$ shared by all classes. A sample $\mathbf{x}$ is given
+to the class with the largest score
+\begin{equation}
+  g_k(\mathbf{x}) = \mathbf{x}^\top\Sigma^{-1}\boldsymbol\mu_k
+  - \tfrac12 \boldsymbol\mu_k^\top\Sigma^{-1}\boldsymbol\mu_k + \ln\pi_k ,
+\end{equation}
+where $\Sigma$ is the pooled within-class covariance of the training samples and
+$\pi_k$ the class prior. Every dataset has the same number of samples per class,
+so we use equal priors.
+
+The level-2 features are strongly correlated: two pixels are equal in one level-1
+map exactly when they are equal in all 8, which ties the 64 level-2 means
+together. $\Sigma$ is then singular and cannot be inverted. We first scale every
+feature to unit within-class variance, take the singular value decomposition of
+the centred training data, and drop directions with singular value below
+$10^{-4}$. This is a pseudo-inverse of $\Sigma$: LDA works in the subspace where
+the data actually varies.
+
+\subsection{Datasets and validation}
+Table~\ref{tab:data} lists the data and Fig.~\ref{fig:data} shows examples. All images are converted to grayscale with
+the ITU-R BT.601 weights. Vistex images ($512\times512$) are cut into 16 tiles of
+$128\times128$. USPTex is distributed already cut into 12 tiles of
+$128\times128$. For Brodatz, the paper takes 10 images of $200\times200$ from each
+album plate; we take 10 crops from an evenly spaced $4\times3$ grid on each
+plate of about $640\times640$ pixels (neighbouring crops overlap slightly).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\columnwidth]{datasets}
+\caption{Four classes of each dataset, after grayscale conversion and
+tiling.}
+\label{fig:data}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Datasets as used in our experiments}
+\label{tab:data}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Dataset & Classes & Images/class & Size & Total \\
+\midrule
+Vistex~\cite{vistex}   & 54 of 167 & 16 & $128^2$ & 864  \\
+Brodatz~\cite{brodatz} & 40 of 111 & 10 & $200^2$ & 400  \\
+USPTex~\cite{usptex}   & 191       & 12 & $128^2$ & 2292 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The paper uses 54 Vistex images and 40 Brodatz plates, but does not list them,
+and neither do its references. We pick them at random with a fixed seed (42); the
+lists are stored in our code. Following the author's earlier work~\cite{backes2018},
+we use leave-one-out validation: each image is classified by an LDA trained on all
+other images, which is repeated for every image, and the accuracy is the fraction
+of correct predictions. Class means and $\Sigma$ are re-estimated without the test
+image each time, so the test image never influences its own classifier.
+
+\subsection{Implementation}
+LBP maps are computed with array shifts in NumPy instead of pixel loops; all 73
+maps of a $200\times200$ image take about 15~ms. LDA is our own NumPy class. Unit
+tests check the LBP codes against a hand-worked example and a slow reference
+version, the feature layout, and our LDA against scikit-learn's LDA (used only in
+this test).
+
+\section{Results}
+\label{sec:results}
+Table~\ref{tab:results} compares our accuracies with the paper's Tables~I and~II.
+
+
+\textbf{USPTex.} This is the only dataset used in full, so it is the cleanest
+test of the method. All 14 of our values are within 1.6~pp of the paper's, and
+level~0 matches to the second decimal in both tables. Our best result is 93.63\%
+against the paper's 92.98\%.
+
+\textbf{Brodatz.} With our random 40 plates, all values are within 3.8~pp of the
+paper, and the best combination reaches 99.50\% (paper: 99.25\%). To check that
+the overlap between crops does not inflate the score, we also used 9
+non-overlapping $200\times200$ tiles per plate: the results change by at most 2~pp
+and the trends stay the same.
+
+\textbf{Vistex.} Our values are 0.4--10~pp below the paper (best 95.60\% vs.\
+99.54\%). Our random subset contains classes that are not homogeneous textures,
+such as building facades, paintings and the ``WheresWaldo'' images, whose 16 tiles
+look very different from each other. Fig.~\ref{fig:subsets} repeats the best
+combination on 20 other random subsets. On Vistex the accuracy ranges from
+85.2\% to 96.3\% (mean 91.4\%), and no subset reaches the paper's 99.54\%. On
+Brodatz the spread is small (96.5--99.75\%) and the paper's value is typical. So
+a gap of this size can come from the class choice alone; the paper's subset
+probably contains only uniform textures.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\columnwidth]{subsets}
+\caption{Accuracy of combination 7 (mean, variance and contrast) on 20 random
+class subsets of each dataset, compared with the paper.}
+\label{fig:subsets}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.72\columnwidth]{feature_count}
+\caption{USPTex accuracy (mean, variance, contrast) by number of features.
+Level~1+2 (orange) has more features than level~0+2 but is less accurate.}
+\label{fig:count}
+\end{figure}
+
+\textbf{Trends.} The conclusions of the paper hold on all three datasets.
+Level~0 alone is weak (2--3 features). Level~2 alone beats level~1 alone and
+level~0+1. Adding level~1 to level~2 does not help and often hurts (id~6 is below
+id~5 everywhere), so more features do not always mean higher accuracy
+(Fig.~\ref{fig:count}). Combining
+all three levels is the best or close to the best. Contrast adds 0.8--1.6~pp to the
+best combination, much less than adding a new level.
+
+\section{Discussion}
+
+\textbf{Missing details.} The paper leaves several choices open. We list them with
+what we did: (i) the 54 Vistex images and 40 Brodatz plates: random, seed 42;
+(ii) the contrast formula: second moment $\sum i^2 p(i)$, confirmed by the exact
+level-0 match on USPTex; (iii) the first neighbour and the border handling:
+top-left and zero padding, which mainly affect the order of the 8 maps;
+(iv) the validation protocol: leave-one-out, taken from~\cite{backes2018};
+(v) how the 10 Brodatz images are cut from a plate: an evenly spaced grid.
+
+\textbf{Singular covariance.} With level~2 features, $\Sigma$ is singular because the
+64 level-2 means are linearly dependent, so a plain matrix inverse cannot be used.
+The pseudo-inverse solved this without adding any tuning parameter.
+
+\textbf{Class subsets matter.} The paper's high Vistex and Brodatz numbers could
+not be checked directly, because the class lists are unknown. Using all 167
+Vistex images (79.90\%) or all 111 Brodatz plates (97.48\%) lowers the best
+accuracy, since there are more classes and some of them are not uniform textures.
+These numbers are therefore not comparable to the paper, but they show that the
+subset choice should be published together with the results.
+
+\textbf{What we learned.} A very small feature set (2--3 numbers per map) becomes
+strong when it is computed on many derived images; level~2 maps carry most of the
+information.
+
+\section{Conclusion}
+We re-implemented the multi-level LBP method of~\cite{backes2024} without any
+existing texture or LDA code. On USPTex we reproduce the paper closely, and the
+paper's main observations hold on all datasets. The remaining gaps on Vistex and
+Brodatz come from unpublished class subsets rather than from the method.
+
+\begin{thebibliography}{9}
+\bibitem{backes2024}
+A.~R. Backes, ``Texture classification using features from multi-level local
+binary patterns,'' in \emph{Proc. EUSIPCO}, 2024, pp.~466--470.
+\bibitem{ojala2002}
+T.~Ojala, M.~Pietik\"ainen, and T.~M\"aenp\"a\"a, ``Multiresolution gray-scale and
+rotation invariant texture classification with local binary patterns,''
+\emph{IEEE Trans. PAMI}, vol.~24, no.~7, pp.~971--987, 2002.
+\bibitem{backes2018}
+A.~R. Backes and J.~J.~M. S\'a~Junior, ``Texture classification using fractal
+dimension improved by local binary patterns,'' in \emph{Proc. EUSIPCO}, 2018,
+pp.~1312--1316.
+\bibitem{vistex}
+``Vision texture database,'' MIT Media Lab, 2009. [Online]. Available:
+http://vismod.media.mit.edu/vismod/imagery/VisionTexture/vistex.html
+\bibitem{brodatz}
+P.~Brodatz, \emph{Textures: A Photographic Album for Artists and Designers}.
+New York: Dover, 1966.
+\bibitem{usptex}
+A.~R. Backes, D.~Casanova, and O.~M. Bruno, ``Color texture analysis based on
+fractal descriptors,'' \emph{Pattern Recognition}, vol.~45, no.~5,
+pp.~1984--1992, 2012.
+\end{thebibliography}
+
+\end{document}
