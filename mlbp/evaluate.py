@@ -1,5 +1,3 @@
-"""Cross-validation evaluation for multi-level LBP LDA classification."""
-
 import numpy as np
 from numpy.typing import NDArray
 

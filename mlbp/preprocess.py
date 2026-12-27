@@ -1,4 +1,3 @@
-"""Generic preprocessing methods defined here."""
 import math
 from pathlib import Path
 

@@ -1,8 +1,6 @@
-"""Run all 14 level-combination and feature-set experiments on a dataset."""
-
 import numpy as np
 
-from mlbp.constants import COMBINATIONS, FEATURE_SETS, PAPER  # noqa: F401
+from mlbp.constants import COMBINATIONS, FEATURE_SETS
 from mlbp.evaluate import evaluate
 from mlbp.features import columns
 
