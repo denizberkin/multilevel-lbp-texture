@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from mlbp.constants import BRODATZ_CROP, RAW_DIR, RESULTS_DIR, ROOT, VISTEX_TILE
-from mlbp.features import histogram
+from mlbp.features import histogram, histogram_stats
 from mlbp.lbp import multilevel_maps
 from mlbp.preprocess import crops, read_gray, tile
 
@@ -100,6 +100,29 @@ def plot_levels() -> None:
     axes[1, 0].set_ylabel("histogram")
     fig.subplots_adjust(wspace=0.12, hspace=0.25)
     save(fig, "levels")
+
+
+def plot_feature_example() -> None:
+    level1 = multilevel_maps(example_image())[1]
+    p = histogram(level1)
+    mean, var, contrast = histogram_stats(level1)
+    fig, (ax_map, ax) = plt.subplots(1, 2, figsize=(5.4, 1.9), width_ratios=[1, 2.6])
+    show(ax_map, level1)
+    ax_map.set_title("level-1 map", fontsize=9)
+    ax.bar(range(256), p, width=1.0, color=OURS)
+    ax.axvspan(mean - var ** 0.5, mean + var ** 0.5, color=ORANGE, alpha=0.25, lw=0,
+               zorder=0, label="mean ± std")
+    ax.axvline(mean, color=TEXT, linestyle="--", linewidth=1, label="mean")
+    ax.set_ylim(0, np.sort(p)[-3] * 1.2)  # two spikes run off the top
+    stats = f"mean  {mean:.0f}\nvariance  {var:.0f}\ncontrast  {contrast:.0f}"
+    ax.text(1.04, 0.5, stats, transform=ax.transAxes, va="center", fontsize=9,
+            color=TEXT, linespacing=1.6)
+    ax.set_title("histogram p(i) of its codes", fontsize=9)
+    ax.set_xticks([0, 128, 255])
+    ax.set_yticks([])
+    ax.spines["left"].set_visible(False)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=2, fontsize=7)
+    save(fig, "feature_example")
 
 
 def plot_starts() -> None:
@@ -209,6 +232,7 @@ def main() -> None:
     FIGURES.mkdir(exist_ok=True)
     plot_datasets()
     plot_levels()
+    plot_feature_example()
     plot_starts()
     save_thumbnails()
     plot_rotation()
