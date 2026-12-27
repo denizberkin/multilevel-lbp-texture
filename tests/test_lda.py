@@ -94,7 +94,9 @@ def test_matches_closed_form_bayes_lda():
         ("empirical", np.array([np.mean(y == k) for k in classes])),
     ]:
         expected_scores = np.column_stack([
-            X @ (inv_cov @ means[k]) - 0.5 * (means[k] @ inv_cov @ means[k]) + np.log(priors[k])
+            X @ (inv_cov @ means[k])
+            - 0.5 * (means[k] @ inv_cov @ means[k])
+            + np.log(priors[k])
             for k in range(len(classes))
         ])
         clf = LDA(priors=mode).fit(X, y)
@@ -145,7 +147,9 @@ def test_matches_pinv_on_singular_data():
     priors = np.full(len(classes), 1.0 / len(classes))
 
     pinv_scores = np.column_stack([
-        X @ (pinv_cov @ means[k]) - 0.5 * (means[k] @ pinv_cov @ means[k]) + np.log(priors[k])
+        X @ (pinv_cov @ means[k])
+        - 0.5 * (means[k] @ pinv_cov @ means[k])
+        + np.log(priors[k])
         for k in range(len(classes))
     ])
 

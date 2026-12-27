@@ -1,9 +1,15 @@
-"""Checks the feature values themselves; needs no dataset. Real-image tests are in test_features.py."""
+"""Feature values on synthetic images; real-image tests are in test_features.py."""
 import numpy as np
 import pytest
 
 from mlbp.constants import COMBINATIONS, FEATURE_SETS
-from mlbp.features import columns, extract_all, extract_features, histogram, histogram_stats
+from mlbp.features import (
+    columns,
+    extract_all,
+    extract_features,
+    histogram,
+    histogram_stats,
+)
 from mlbp.lbp import multilevel_maps
 
 
@@ -30,13 +36,15 @@ def test_stats_hand_example():
 
 
 def test_stats_of_a_flat_image():
-    assert np.allclose(histogram_stats(np.full((8, 8), 200, dtype=np.uint8)), [200, 0, 200 ** 2])
+    flat = np.full((8, 8), 200, dtype=np.uint8)
+    assert np.allclose(histogram_stats(flat), [200, 0, 200 ** 2])
 
 
 def test_stats_match_the_pixels():
     image = random_image(0)
     pixels = image.astype(np.float64)
-    assert np.allclose(histogram_stats(image), [pixels.mean(), pixels.var(), (pixels ** 2).mean()])
+    expected = [pixels.mean(), pixels.var(), (pixels ** 2).mean()]
+    assert np.allclose(histogram_stats(image), expected)
 
 
 def test_stats_do_not_depend_on_image_size():
@@ -66,7 +74,8 @@ def test_extract_all_stacks_images_in_order():
     ("table2", [3, 24, 27, 192, 195, 216, 219]),
 ])
 def test_seven_combinations_have_the_right_size(table, sizes):
-    found = [len(columns(levels, FEATURE_SETS[table])) for levels in COMBINATIONS.values()]
+    stats = FEATURE_SETS[table]
+    found = [len(columns(levels, stats)) for levels in COMBINATIONS.values()]
     assert found == sizes
 
 
