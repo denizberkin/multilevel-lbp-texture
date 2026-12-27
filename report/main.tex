@@ -9,6 +9,8 @@
 \usepackage{cite}
 \usepackage[hidelinks]{hyperref}
 \graphicspath{{../figures/}}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
 
 \newcommand{\up}[1]{\textcolor{black}{#1}}
 \newcommand{\lo}[1]{\textcolor{gray}{#1}}
@@ -18,7 +20,7 @@
 \title{Re-implementing Texture Classification\\with Multi-level Local Binary Patterns}
 
 \author{
-\IEEEauthorblockN{Author One, Author Two, Author Three}
+\IEEEauthorblockN{Berkin Deniz Kahya, Ahmet Baran \"Unal, An\i{}l Can Eren}
 \IEEEauthorblockA{BLG527E Machine Learning, Istanbul Technical University\\
 Istanbul, Turkey}
 }
@@ -49,9 +51,9 @@ and a good test of hand-made features: the classes differ in small, repeated
 local structures rather than in object shape.
 
 The local binary pattern (LBP) operator~\cite{ojala2002} describes each pixel by
-comparing it to its 8 neighbours. The usual approach builds one LBP code map and
+comparing it to its 8 neighbors. The usual approach builds one LBP code map and
 uses its histogram as the feature vector. Backes~\cite{backes2024} observes that
-the code of a pixel depends on which neighbour is read first, so the same image
+the code of a pixel depends on which neighbor is read first, so the same image
 gives 8 different maps. Each map is again an image, so LBP can be applied to it
 too. This gives two \emph{levels} of maps. Instead of full histograms, the method
 keeps only 2 or 3 numbers per map (mean, variance, contrast), so the final vector
@@ -64,16 +66,16 @@ All code (LBP, features, LDA, validation) is written by us in Python with NumPy.
 \section{Methodology}
 
 \subsection{Local binary patterns with 8 starting points}
-For a pixel with gray value $g_c$ and neighbours $g_0,\dots,g_7$ read clockwise,
+For a pixel with gray value $g_c$ and neighbors $g_0,\dots,g_7$ read clockwise,
 the LBP code is
 \begin{equation}
   \mathrm{LBP} = \sum_{p=0}^{7} s(g_p - g_c)\,2^p, \qquad
   s(x)=\begin{cases}1 & x\ge 0\\ 0 & x<0\end{cases}
 \end{equation}
 which is a number in $0..255$. Applied to every pixel, it gives an LBP map of the
-same size as the image. The paper does not say which neighbour is $g_0$; we start
-from the top-left one and use each of the 8 neighbours in turn as $g_0$
-(Fig.~\ref{fig:lbp}). Changing the starting neighbour is the same as rotating
+same size as the image. The paper does not say which neighbor is $g_0$; we start
+from the top-left one and use each of the 8 neighbors in turn as $g_0$
+(Fig.~\ref{fig:lbp}). Changing the starting neighbor is the same as rotating
 the 8 bits of the code, so the 8 maps hold the same comparisons but give them
 different weights. Border pixels are compared with zeros (zero padding), so maps
 keep the image size.
@@ -100,8 +102,8 @@ keep the image size.
   \node[align=left,anchor=west] at (9.2,-1.5) {start 1: $00101101_2 = 45$};
   \node[align=left,anchor=west] at (9.2,-2.4) {\dots\ 8 codes per pixel};
 \end{tikzpicture}
-\caption{One pixel, its 8 neighbour comparisons, and two of its 8 codes. The bits
-are read clockwise from the starting neighbour; the first bit has weight $2^0$.}
+\caption{One pixel, its 8 neighbor comparisons, and two of its 8 codes. The bits
+are read clockwise from the starting neighbor; the first bit has weight $2^0$.}
 \label{fig:lbp}
 \end{figure}
 
@@ -152,8 +154,8 @@ level~2 maps describe how those edge patterns change from pixel to pixel.
 \centering
 \includegraphics[width=\columnwidth]{levels}
 \caption{A USPTex image, one of its level-1 maps, one level-2 map, and their
-histograms. The peak at 255 comes from flat regions, where every neighbour equals
-the centre.}
+histograms. The peak at 255 comes from flat regions, where every neighbor equals
+the center.}
 \label{fig:levels}
 \end{figure}
 
@@ -188,14 +190,15 @@ to the class with the largest score
   - \tfrac12 \boldsymbol\mu_k^\top\Sigma^{-1}\boldsymbol\mu_k + \ln\pi_k ,
 \end{equation}
 where $\Sigma$ is the pooled within-class covariance of the training samples and
-$\pi_k$ the class prior. Every dataset has the same number of samples per class,
-so we use equal priors.
+$\pi_k$ the class prior. Every dataset has equal class sizes, so we use equal priors; empirical priors
+penalize the held-out class in leave-one-out validation (dropping USPTex level-0
+accuracy from 373/2292 to 216/2292).
 
 The level-2 features are strongly correlated: two pixels are equal in one level-1
 map exactly when they are equal in all 8, which ties the 64 level-2 means
 together. $\Sigma$ is then singular and cannot be inverted. We first scale every
 feature to unit within-class variance, take the singular value decomposition of
-the centred training data, and drop directions with singular value below
+the centered training data, and drop directions with singular value below
 $10^{-4}$. This is a pseudo-inverse of $\Sigma$: LDA works in the subspace where
 the data actually varies.
 
@@ -203,13 +206,13 @@ the data actually varies.
 Table~\ref{tab:data} lists the data and Fig.~\ref{fig:data} shows examples. All images are converted to grayscale with
 the ITU-R BT.601 weights. Vistex images ($512\times512$) are cut into 16 tiles of
 $128\times128$. USPTex is distributed already cut into 12 tiles of
-$128\times128$. For Brodatz, the paper takes 10 images of $200\times200$ from each
-album plate; we take 10 crops from an evenly spaced $4\times3$ grid on each
-plate of about $640\times640$ pixels (neighbouring crops overlap slightly).
+$128\times128$. For Brodatz, we take the first 10 crops ($200\times200$) from an evenly spaced
+$3\times4$ grid per $\approx 640\times640$ plate (53~px / 26.5\% horizontal
+overlap).
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.85\columnwidth]{datasets}
+\includegraphics[width=0.82\columnwidth]{datasets}
 \caption{Four classes of each dataset, after grayscale conversion and
 tiling.}
 \label{fig:data}
@@ -271,17 +274,17 @@ Brodatz the spread is small (96.5--99.75\%) and the paper's value is typical. So
 a gap of this size can come from the class choice alone; the paper's subset
 probably contains only uniform textures.
 
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=0.9\columnwidth]{subsets}
+\includegraphics[width=0.86\columnwidth]{subsets}
 \caption{Accuracy of combination 7 (mean, variance and contrast) on 20 random
 class subsets of each dataset, compared with the paper.}
 \label{fig:subsets}
 \end{figure}
 
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=0.72\columnwidth]{feature_count}
+\includegraphics[width=0.68\columnwidth]{feature_count}
 \caption{USPTex accuracy (mean, variance, contrast) by number of features.
 Level~1+2 (orange) has more features than level~0+2 but is less accurate.}
 \label{fig:count}
@@ -289,8 +292,9 @@ Level~1+2 (orange) has more features than level~0+2 but is less accurate.}
 
 \textbf{Trends.} The conclusions of the paper hold on all three datasets.
 Level~0 alone is weak (2--3 features). Level~2 alone beats level~1 alone and
-level~0+1. Adding level~1 to level~2 does not help and often hurts (id~6 is below
-id~5 everywhere), so more features do not always mean higher accuracy
+level~0+1. Replacing level~0 with level~1 alongside level~2 always hurts (id~6 is below
+id~5 everywhere despite having more features), so more features do not always
+mean higher accuracy
 (Fig.~\ref{fig:count}). Combining
 all three levels is the best or close to the best. Contrast adds 0.8--1.6~pp to the
 best combination, much less than adding a new level.
@@ -300,8 +304,9 @@ best combination, much less than adding a new level.
 \textbf{Missing details.} The paper leaves several choices open. We list them with
 what we did: (i) the 54 Vistex images and 40 Brodatz plates: random, seed 42;
 (ii) the contrast formula: second moment $\sum i^2 p(i)$, confirmed by the exact
-level-0 match on USPTex; (iii) the first neighbour and the border handling:
-top-left and zero padding, which mainly affect the order of the 8 maps;
+level-0 match on USPTex; (iii) the first neighbor (top-left, which only permutes the order of the 8 maps)
+and border handling (zero padding, which alters 1--2 border pixels at levels~1
+and~2);
 (iv) the validation protocol: leave-one-out, taken from~\cite{backes2018};
 (v) how the 10 Brodatz images are cut from a plate: an evenly spaced grid.
 
@@ -327,6 +332,7 @@ paper's main observations hold on all datasets. The remaining gaps on Vistex and
 Brodatz come from unpublished class subsets rather than from the method.
 
 \begin{thebibliography}{9}
+\setlength{\itemsep}{0pt}
 \bibitem{backes2024}
 A.~R. Backes, ``Texture classification using features from multi-level local
 binary patterns,'' in \emph{Proc. EUSIPCO}, 2024, pp.~466--470.

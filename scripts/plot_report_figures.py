@@ -213,7 +213,7 @@ def plot_subsets() -> None:
         rows = list(csv.DictReader(f))
     paper = {"vistex": 99.54, "brodatz": 99.25}
     names = {"vistex": "Vistex (54 of 167)", "brodatz": "Brodatz (40 of 111)"}
-    fig, ax = plt.subplots(figsize=(3.4, 1.7))
+    fig, ax = plt.subplots(figsize=(3.8, 1.75))
     for y, dataset in enumerate(paper):
         acc = [float(r["acc_pct"]) for r in rows if r["dataset"] == dataset]
         jitter = np.random.default_rng(0).uniform(-0.12, 0.12, len(acc))
@@ -225,7 +225,7 @@ def plot_subsets() -> None:
     ax.set_yticks(range(len(paper)))
     ax.set_yticklabels([names[d] for d in paper])
     ax.set_ylim(-0.5, 1.5)
-    ax.set_xlabel("accuracy of combination 7, mean + var + contrast (%)")
+    ax.set_xlabel("accuracy (%), combo 7 (mean + var + contrast)", fontsize=8)
     ax.grid(axis="x", color="#e5e5e5", linewidth=0.6)
     ax.legend(loc="upper left", fontsize=7)
     save(fig, "subsets", ("pdf", "png"))
