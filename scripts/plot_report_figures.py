@@ -39,8 +39,9 @@ plt.rcParams.update({
 })
 
 
-def save(fig: plt.Figure, name: str, folder: Path = FIGURES) -> None:
-    for ext in ("pdf", "png"):  # png for the README
+def save(fig: plt.Figure, name: str, exts: tuple[str, ...] = ("pdf",),
+         folder: Path = FIGURES) -> None:
+    for ext in exts:  # pdf for LaTeX, png for the markdown files
         fig.savefig(folder / f"{name}.{ext}", bbox_inches="tight", pad_inches=0.02,
                     dpi=150)
     plt.close(fig)
@@ -124,7 +125,7 @@ def plot_feature_example() -> None:
     ax.set_yticks([])
     ax.spines["left"].set_visible(False)
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=2, fontsize=7)
-    save(fig, "feature_example")
+    save(fig, "feature_example", ("png",))
 
 
 def plot_starts() -> None:
@@ -134,7 +135,7 @@ def plot_starts() -> None:
         show(ax, maps[1 + start])
         ax.set_title(f"start {start}", fontsize=8)
     fig.subplots_adjust(wspace=0.05, hspace=0.3)
-    save(fig, "starts", SLIDE_FIGURES)
+    save(fig, "starts", folder=SLIDE_FIGURES)
 
 
 def save_thumbnails() -> None:
@@ -160,7 +161,7 @@ def plot_rotation() -> None:
     for ax in axes:
         ax.set_yticks([])
         ax.spines["left"].set_visible(False)
-    save(fig, "rotation")
+    save(fig, "rotation", ("pdf", "png"))
 
 
 def bars(ax: plt.Axes, rows: list[dict], title: str) -> None:
@@ -186,7 +187,7 @@ def plot_results(table: str) -> None:
     fig.legend(*axes[0].get_legend_handles_labels(), loc="upper center", ncol=2,
                fontsize=8, bbox_to_anchor=(0.5, 1.1))
     fig.subplots_adjust(wspace=0.08)
-    save(fig, f"results_{table}")
+    save(fig, f"results_{table}", ("pdf", "png"))
 
 
 def plot_feature_count() -> None:
@@ -227,7 +228,7 @@ def plot_subsets() -> None:
     ax.set_xlabel("accuracy of combination 7, mean + var + contrast (%)")
     ax.grid(axis="x", color="#e5e5e5", linewidth=0.6)
     ax.legend(loc="upper left", fontsize=7)
-    save(fig, "subsets")
+    save(fig, "subsets", ("pdf", "png"))
 
 
 def main() -> None:
@@ -239,7 +240,6 @@ def main() -> None:
     plot_starts()
     save_thumbnails()
     plot_rotation()
-    plot_results("table1")
     plot_results("table2")
     plot_feature_count()
     plot_subsets()
