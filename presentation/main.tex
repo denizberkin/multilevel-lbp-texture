@@ -1,0 +1,472 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\graphicspath{{../figures/}{assets/}}
+
+% ---------- colours ----------
+\definecolor{navy}{HTML}{0B2D5B}
+\definecolor{accent}{HTML}{257DE0}
+\definecolor{orange}{HTML}{F47230}
+\definecolor{ink}{HTML}{191919}
+\definecolor{muted}{HTML}{666666}
+\definecolor{faint}{HTML}{E6E9EF}
+\definecolor{paper}{HTML}{9C9C9C}
+
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{frametitle}{fg=navy}
+\setbeamercolor{structure}{fg=accent}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamercolor{framesubtitle}{fg=muted}
+\setbeamerfont{framesubtitle}{size=\normalsize,series=\mdseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}{\textcolor{accent}{\small$\blacktriangleright$}}
+
+% ---------- progress bar (sections) + logo ----------
+\newcommand{\sections}{Problem,Method,Results,Takeaways}
+\newcounter{seci}
+\newif\ifshowbar
+\showbartrue
+\newif\ifshowtbd
+\showtbdtrue
+
+\setbeamertemplate{headline}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=north east,inner sep=0pt] at
+      ([xshift=-0.35cm,yshift=-0.25cm]current page.north east)
+      {\includegraphics[height=0.95cm]{itu_logo_siyah}};
+    \ifshowbar
+      \def\barw{12.0}
+      \pgfmathsetmacro{\segw}{\barw / 4 - 0.08}
+      % current topic fills slide by slide; the thanks slide is outside the bar
+      \pgfmathsetmacro{\secend}{min(\insertsectionendpage, \inserttotalframenumber - 1)}
+      \pgfmathsetmacro{\secfrac}{(\insertframenumber - \insertsectionstartpage + 1)
+        / max(\secend - \insertsectionstartpage + 1, 1)}
+      \setcounter{seci}{0}
+      \foreach \name in \sections {
+        \stepcounter{seci}
+        \pgfmathsetmacro{\x}{0.45 + (\theseci - 1) * \barw / 4}
+        \def\fillw{0}\def\tcol{muted}
+        \ifnum\theseci<\thesection
+          \def\fillw{\segw}\def\tcol{navy}
+        \else\ifnum\theseci=\thesection
+          \def\fillw{\segw * \secfrac}\def\tcol{accent}
+        \fi\fi
+        \coordinate (seg) at ([xshift=\x cm,yshift=-0.42cm]current page.north west);
+        \fill[faint] (seg) rectangle ++(\segw, -0.13);
+        \fill[\ifnum\theseci<\thesection navy\else accent\fi]
+          (seg) rectangle ++(\fillw, -0.13);
+        \node[anchor=south west,inner sep=1pt,text height=1.5ex,text depth=0pt,
+          font=\scriptsize\bfseries,text=\tcol]
+          at ([xshift=\x cm,yshift=-0.40cm]current page.north west) {\name};
+      }
+    \fi
+  \end{tikzpicture}%
+  \vskip1.05cm
+}
+
+\setbeamertemplate{footline}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=south west,font=\small\bfseries,text=muted] at
+      ([xshift=0.3cm,yshift=0.2cm]current page.south west) {\insertframenumber};
+    \ifshowtbd
+      \node[anchor=south east,font=\small\bfseries,text=muted] at
+        ([xshift=-0.3cm,yshift=0.2cm]current page.south east) {TBD};
+    \fi
+  \end{tikzpicture}%
+}
+
+\makeatletter
+\setbeamertemplate{frametitle}{%
+  \vskip2pt\insertframetitle\par
+  \ifx\insertframesubtitle\@empty\else
+    {\usebeamerfont{framesubtitle}\usebeamercolor[fg]{framesubtitle}%
+     \insertframesubtitle\par}
+  \fi
+  \vskip2pt}
+\makeatother
+
+% ---------- small helpers ----------
+\newcommand{\stat}[3]{%
+  \begin{tikzpicture}
+    \node[fill=faint,rounded corners=6pt,minimum width=3.9cm,minimum height=2.9cm]
+      (b) {};
+    \node[font=\bfseries\large,text=navy] at ([yshift=-0.45cm]b.north) {#1};
+    \node[font=\bfseries\fontsize{28}{30}\selectfont,text=accent] at (b.center) {#2};
+    \node[font=\small,text=muted] at ([yshift=0.45cm]b.south) {paper #3};
+  \end{tikzpicture}}
+
+\tikzset{
+  box/.style={rounded corners=4pt,fill=faint,inner sep=6pt,font=\small,align=center},
+  flow/.style={-{Latex[length=2.2mm]},thick,navy},
+}
+
+\title{Texture Classification with Multi-level Local Binary Patterns}
+\subtitle{A from-scratch implementation of Backes, EUSIPCO 2024}
+\author{Author One \and Author Two \and Author Three}
+\institute{BLG527E Machine Learning \textbullet{} Istanbul Technical University}
+\date{January 2027}
+
+\begin{document}
+
+% ================= opening =================
+{\showbarfalse
+\begin{frame}[t]
+  \begin{tikzpicture}[remember picture,overlay]
+    \foreach \f/\k in {l2_0_0/2,l1_0/1,l0/0}
+      \node[inner sep=0pt,draw=white,line width=1.5pt] at
+        ([xshift=-1.55cm - \k*0.5cm,yshift=-0.85cm + \k*0.5cm]current page.east)
+        {\includegraphics[width=2.1cm]{thumbs/\f.png}};
+    \node[anchor=west,text=muted,font=\small] at
+      ([xshift=0.6cm,yshift=1.45cm]current page.south west)
+      {BLG527E Machine Learning \textbullet{} Istanbul Technical University
+       \textbullet{} January 2027};
+  \end{tikzpicture}
+  \vspace{0.5cm}
+  \begin{minipage}{0.76\textwidth}\raggedright
+  {\color{navy}\bfseries\fontsize{20}{25}\selectfont
+   Implementation of\\ Texture Classification with\\
+   Multi-level Local Binary Patterns\par}
+  \vspace{0.35cm}
+  {\color{accent}A from-scratch re-implementation of Backes, EUSIPCO 2024\par}
+  \vspace{0.6cm}
+  \begin{tabular}{@{}l@{\hspace{1.2em}}l@{}}
+    Berkin Deniz Kahya & \textcolor{muted}{STUDENT\_ID} \\[2pt]
+    Ahmet Baran Ünal   & \textcolor{muted}{STUDENT\_ID} \\[2pt]
+    An\i{}l Can Eren   & \textcolor{muted}{STUDENT\_ID}
+  \end{tabular}
+  \end{minipage}
+\end{frame}
+}
+
+% ================= contents =================
+\begin{frame}{Contents}
+  \vspace{0.6cm}
+  \centering
+  \begin{tikzpicture}[node distance=0.5cm]
+    \foreach \i/\t/\d in {1/Problem/texture data,
+                          2/Method/LBP \textrightarrow{} stats \textrightarrow{} LDA,
+                          3/Results/ours vs paper,
+                          4/Takeaways/challenges \& lessons} {
+      \node[fill=faint,rounded corners=6pt,minimum width=3.2cm,minimum height=3.4cm]
+        (c\i) at (\i*3.55,0) {};
+      \node[font=\bfseries\fontsize{30}{30}\selectfont,text=accent]
+        at ([yshift=-0.8cm]c\i.north) {\i};
+      \node[font=\bfseries\large,text=navy] at ([yshift=-0.1cm]c\i.center) {\t};
+      \node[font=\small,text=muted,text width=2.8cm,align=center]
+        at ([yshift=0.65cm]c\i.south) {\d};
+    }
+  \end{tikzpicture}
+\end{frame}
+
+% ================= problem =================
+\section{Problem}
+
+\begin{frame}{Data}
+  \begin{columns}[c]
+    \begin{column}{0.55\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{datasets}
+    \end{column}
+    \begin{column}{0.4\textwidth}
+      \begin{tikzpicture}
+        \foreach \n/\c/\i/\y in {Vistex/54/864/0, USPTex/191/2292/-1.5,
+                                 Brodatz/40/400/-3.0} {
+          \node[box,minimum width=5.2cm,minimum height=1.2cm,anchor=west]
+            at (0,\y) {};
+          \node[anchor=west,font=\bfseries\large,text=navy] at (0.25,\y) {\n};
+          \node[anchor=east,font=\small,text=muted,align=right] at (5.0,\y)
+            {\textcolor{accent}{\bfseries\large\c} classes\\ \i{} images};
+        }
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{General idea}
+  \vspace{0.9cm}
+  \centering
+  \begin{tikzpicture}[node distance=0.55cm]
+    \node (img) {\includegraphics[width=2.1cm]{thumbs/l0.png}};
+    \node[below=1pt of img,font=\small,text=muted] {image};
+    \node[right=0.9cm of img] (maps) {%
+      \begin{tikzpicture}
+        \foreach \k in {7,...,0}
+          \node[inner sep=0pt] at (\k*0.12,\k*0.12)
+            {\includegraphics[width=1.8cm]{thumbs/l1_\k.png}};
+      \end{tikzpicture}};
+    \node[below=1pt of maps,font=\small,text=muted] {73 LBP maps};
+    \node[box,right=0.9cm of maps,minimum height=2cm,font=\large\bfseries,
+          text=navy] (feat) {219\\[-2pt]{\small\mdseries numbers}};
+    \node[below=1pt of feat,font=\small,text=muted] {histogram stats};
+    \node[box,right=0.9cm of feat,minimum height=2cm,fill=navy,text=white,
+          font=\large\bfseries] (lda) {LDA};
+    \node[below=1pt of lda,font=\small,text=muted] {classifier};
+    \node[right=0.9cm of lda,font=\large\bfseries,text=accent] (cls) {prediction};
+    \draw[flow] (img) -- (maps);
+    \draw[flow] (maps) -- (feat);
+    \draw[flow] (feat) -- (lda);
+    \draw[flow] (lda) -- (cls);
+  \end{tikzpicture}
+\end{frame}
+
+% ================= method =================
+\section{Method}
+
+\begin{frame}{Local binary pattern}{pixel \textrightarrow{} binary code}
+  \centering
+  \begin{tikzpicture}[x=0.74cm,y=0.74cm,font=\normalsize]
+    \def\vals{{{90,120,60},{70,100,140},{100,40,110}}}
+    \foreach \r in {0,1,2} \foreach \c in {0,1,2} {
+      \pgfmathsetmacro{\v}{\vals[\r][\c]}
+      \draw[muted] (\c,-\r) rectangle ++(1,-1);
+      \node at (\c+0.5,-\r-0.5) {\pgfmathprintnumber{\v}};
+    }
+    \fill[accent!25] (1,-1) rectangle (2,-2);
+    \draw[muted] (1,-1) rectangle (2,-2);
+    \node[font=\large\bfseries] at (1.5,-1.5) {100};
+    \draw[flow] (3.4,-1.5) -- node[above,font=\normalsize] {$\ge$ centre?} (5.6,-1.5);
+    \foreach \b/\r/\c in {0/0/0,1/0/1,0/0/2,1/1/2,1/2/2,0/2/1,1/2/0,0/1/0} {
+      \ifnum\b=1 \fill[navy] (6+\c,-\r) rectangle ++(1,-1);
+        \node[text=white,font=\large\bfseries] at (6.5+\c,-\r-0.5) {1};
+      \else \draw[muted] (6+\c,-\r) rectangle ++(1,-1);
+        \node at (6.5+\c,-\r-0.5) {0};
+      \fi
+    }
+    \draw[muted] (7,-1) rectangle (8,-2);
+    \draw[orange,very thick,-{Latex}] (6.5,-0.15) arc[start angle=160,end angle=20,
+      x radius=1.1, y radius=0.4];
+    \node[text=orange,font=\small] at (7.5,0.55) {clockwise};
+    \draw[flow] (9.4,-1.5) -- (10.6,-1.5);
+    \node[anchor=west] at (10.8,-1.5)
+      {\Large\bfseries\textcolor{navy}{$01011010_2 = 90$}};
+  \end{tikzpicture}
+
+  \vspace{0.4cm}
+  {\color{navy}$\displaystyle
+    \text{LBP}_{P,R} = \sum_{p=0}^{P-1} H(g_p - g_c)\,2^p
+    \qquad
+    H(x) = \begin{cases} 1 & x \ge 0 \\ 0 & x < 0 \end{cases}$\par}
+  \vspace{2pt}
+  {\small\color{muted}$g_c$: centre pixel, \quad $g_p$: neighbours $p = 0, \dots, P-1$,
+    \quad here $P = 8$, $R = 1$\par}
+\end{frame}
+
+\begin{frame}{Pattern Encoding}{change encoding start bit \textrightarrow{} 8 maps}
+  \begin{columns}[c]
+    \begin{column}{0.64\textwidth}
+      \includegraphics[width=\linewidth]{starts}
+    \end{column}
+    \begin{column}{0.34\textwidth}
+      \centering
+      {\color{muted}\small start 0\par}
+      {\Large\ttfamily 0101101\textcolor{orange}{0}\par}
+      \vspace{0.2cm}
+      {\color{orange}\Large$\circlearrowright$\par}
+      \vspace{0.2cm}
+      {\color{muted}\small start 1\par}
+      {\Large\ttfamily \textcolor{orange}{0}0101101\par}
+      \vspace{0.5cm}
+      {\color{navy}\bfseries rotate a bit for each map\par}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Repeat}{LBP of each map, applied at each level}
+  \centering
+  \begin{tikzpicture}
+    \node (l0) at (0,0) {\includegraphics[width=1.3cm]{thumbs/l0.png}};
+    \foreach \k in {0,...,7}
+      \node (a\k) at (-5.25+\k*1.5,-1.7) {\includegraphics[width=1.2cm]{thumbs/l1_\k.png}};
+    \foreach \k in {0,...,7}
+      \draw[navy!60] (l0.south) -- (a\k.north);
+    \foreach \k in {0,...,7}
+      \node (b\k) at (-5.25+\k*1.5,-3.4) {\includegraphics[width=1.2cm]{thumbs/l2_0_\k.png}};
+    \foreach \k in {0,...,7}
+      \draw[accent!70] (a0.south) -- (b\k.north);
+    \node[anchor=west,text=navy] at (6.3,0) {\makebox[1.4em][r]{\textbf{\Large 1}}\enspace\textcolor{muted}{level 0}};
+    \node[anchor=west,text=navy] at (6.3,-1.7) {\makebox[1.4em][r]{\textbf{\Large 8}}\enspace\textcolor{muted}{level 1}};
+    \node[anchor=west,text=navy] at (6.3,-3.4) {\makebox[1.4em][r]{\textbf{\Large 64}}\enspace\textcolor{muted}{level 2}};
+  \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Feature Extraction}
+  \begin{columns}[c]
+    \begin{column}{0.6\textwidth}
+      \includegraphics[width=\linewidth]{levels}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \large
+      \begin{tabular}{@{}rl@{}}
+        mean & $\mu = \sum i\,p(i)$\\[8pt]
+        variance & $\sigma^2 = \sum (i-\mu)^2 p(i)$\\[8pt]
+        contrast & $c = \sum i^2 p(i)$
+      \end{tabular}
+      \vspace{0.6cm}
+
+      \normalsize
+      \textcolor{accent}{\bfseries 73 maps $\times$ 3 = 219 features}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{LDA Classifier}{leave-one-out tested}
+  \begin{columns}[c]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \foreach \c/\col in {0/accent,1/orange,2/navy} {
+          \pgfmathsetseed{\c+3}
+          \foreach \i in {1,...,14} {
+            \pgfmathsetmacro{\x}{\c*1.6 + rand*0.45}
+            \pgfmathsetmacro{\y}{(\c==1)*1.3 + rand*0.45}
+            \fill[\col] (\x,\y) circle (2.2pt);
+          }
+        }
+        \draw[muted,dashed,thick] (0.8,-0.9) -- (0.8,2.2);
+        \draw[muted,dashed,thick] (2.4,-0.9) -- (2.4,2.2);
+        \node[font=\small,text=muted] at (1.6,-1.25) {one shared covariance};
+      \end{tikzpicture}
+      \vspace{0.3cm}
+
+      {\large$g_k(\mathbf x) = \mathbf x^\top\Sigma^{+}\boldsymbol\mu_k
+        - \tfrac12\boldsymbol\mu_k^\top\Sigma^{+}\boldsymbol\mu_k$}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \foreach \r in {0,...,4} {
+          \foreach \i in {0,...,11} {
+            \ifnum\i=\numexpr\r*2+1\relax
+              \fill[orange] (\i*0.42,-\r*0.55) rectangle ++(0.32,-0.32);
+            \else
+              \fill[faint] (\i*0.42,-\r*0.55) rectangle ++(0.32,-0.32);
+            \fi
+          }
+        }
+        \node[font=\small,text=muted] at (2.4,-3.1) {\dots{} once per image};
+        \node[font=\small] at (0.5,0.4) {\textcolor{orange}{$\blacksquare$} test};
+        \node[font=\small] at (2.6,0.4) {\textcolor{faint}{$\blacksquare$} train};
+      \end{tikzpicture}
+      \vspace{0.3cm}
+
+      {\color{navy}\bfseries pseudo-inverse $\Sigma^{+}$}\\
+      {\small\color{muted}level-2 features are linearly dependent}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ================= results =================
+\section{Results}
+
+\begin{frame}{Top Results}{all levels, mean + variance + contrast}
+  \vspace{0.6cm}
+  \centering
+  \stat{USPTex}{93.63}{92.98}\hspace{0.5cm}%
+  \stat{Brodatz}{99.50}{99.25}\hspace{0.5cm}%
+  \stat{Vistex}{95.60}{99.54}
+
+  \vspace{0.5cm}
+  {\color{muted}accuracy (\%)}
+\end{frame}
+
+\begin{frame}{All level combinations}
+  \vspace{0.2cm}
+  \centering
+  \includegraphics[width=0.98\linewidth]{results_table2}
+
+  \vspace{0.3cm}
+  \small
+  \begin{tabular}{*{7}{c}}
+    \textcolor{muted}{1}~L0 & \textcolor{muted}{2}~L1 & \textcolor{muted}{3}~L0+L1 &
+    \textcolor{muted}{4}~L2 & \textcolor{muted}{5}~L0+L2 & \textcolor{muted}{6}~L1+L2 &
+    \textcolor{muted}{7}~all
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{Vistex subset missing}{54/167 classes undecided}
+  \begin{columns}[c]
+    \begin{column}{0.6\textwidth}
+      \includegraphics[width=\linewidth]{subsets}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \centering
+      {\color{navy}\bfseries paper does not state which subset used\par}
+      \vspace{0.6cm}
+      {\color{muted}results vary between:\par}
+      \vspace{0.1cm}
+      {\color{black}\bfseries\fontsize{26}{28}\selectfont 85--96\%\par}
+      \vspace{0.1cm}
+      {\color{muted}\small for different random subsets\par}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ================= takeaways =================
+\section{Takeaways}
+
+\begin{frame}{Challenges}{missing pieces in the paper}
+  \vspace{0.3cm}
+  \centering
+  \begin{tikzpicture}
+    \foreach \i/\q/\a in {0/Which classes?/{random, seed 42},
+                          1/Contrast formula?/$\sum i^2 p(i)$,
+                          2/First neighbour?/top-left,
+                          3/Image borders?/zero padding,
+                          4/{Train/test split?}/leave-one-out} {
+      \node[fill=faint,rounded corners=6pt,minimum width=2.6cm,minimum height=3.2cm]
+        (q\i) at (\i*2.85,0) {};
+      \node[font=\bfseries\fontsize{30}{30}\selectfont,text=orange]
+        at ([yshift=-0.7cm]q\i.north) {?};
+      \node[font=\small\bfseries,text=navy,text width=2.4cm,align=center]
+        at (q\i.center) {\q};
+      \node[font=\small,text=accent,text width=2.4cm,align=center]
+        at ([yshift=0.55cm]q\i.south) {\a};
+    }
+  \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Why energy \& entropy fail}
+  \centering
+  \includegraphics[width=0.72\linewidth]{rotation}
+
+  \vspace{0.3cm}
+  {\color{navy}\bfseries new start = same bars, new order}\\[2pt]
+  {\color{muted}order-free stats are identical for all 8 maps; mean and variance are not}
+\end{frame}
+
+\begin{frame}{More features $\neq$ better}
+  \begin{columns}[c]
+    \begin{column}{0.55\textwidth}
+      \includegraphics[width=\linewidth]{feature_count}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \begin{tikzpicture}
+        \node[box,minimum width=4.5cm] at (0,0)
+          {\textcolor{navy}{\bfseries L0+L2} \quad 195 features \quad
+           \textcolor{accent}{\bfseries 92.1\%}};
+        \node[box,minimum width=4.5cm] at (0,-1.1)
+          {\textcolor{navy}{\bfseries L1+L2} \quad 216 features \quad
+           \textcolor{orange}{\bfseries 91.2\%}};
+      \end{tikzpicture}
+      \vspace{0.4cm}
+
+      {\color{muted}\small USPTex; level 2 carries most of the information}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ================= closing =================
+{\showbarfalse\showtbdfalse
+\begin{frame}
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[font=\bfseries\fontsize{44}{48}\selectfont,text=navy] at (current page.center)
+      {Thank you};
+  \end{tikzpicture}
+\end{frame}
+}
+
+\end{document}
