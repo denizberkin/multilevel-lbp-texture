@@ -13,8 +13,8 @@ BRODATZ_CROP = 200
 BRODATZ_CROPS_PER_PLATE = 10
 
 # Paper's subsets (54 Vistex images, 40 Brodatz plates) aren't listed in paper or refs.
-# Fixed reproducible seed=42 (np.random.default_rng(42)) subsets matching results/subset_selection.json.
-# Set to None to use every downloaded file instead. Changing these: bump FEATURE_VERSION (or delete cache/).
+# Random subsets, np.random.default_rng(42), as in results/subset_selection.json.
+# None = use every downloaded file. Changing these: bump FEATURE_VERSION.
 VISTEX_IMAGES: tuple[str, ...] | None = (
     "Bark.0009", "Bark.0010", "Bark.0011", "Brick.0000", "Brick.0003",
     "Buildings.0002", "Buildings.0003", "Buildings.0010", "Fabric.0007", "Fabric.0015",
@@ -22,7 +22,8 @@ VISTEX_IMAGES: tuple[str, ...] | None = (
     "Food.0000", "Food.0001", "Food.0002", "Food.0003", "Food.0004",
     "Food.0008", "Grass.0000", "Grass.0002", "Leaves.0003", "Leaves.0006",
     "Leaves.0011", "Leaves.0013", "Leaves.0014", "Metal.0001", "Misc.0000",
-    "Misc.0001", "Paintings.11.0000", "Paintings.11.0002", "Paintings.11.0003", "Paintings.41.0000",
+    "Misc.0001", "Paintings.11.0000", "Paintings.11.0002", "Paintings.11.0003",
+    "Paintings.41.0000",
     "Paintings.41.0001", "Sand.0001", "Sand.0003", "Sand.0006", "Stone.0001",
     "Stone.0003", "Terrain.0000", "Terrain.0004", "Terrain.0007", "Tile.0001",
     "Tile.0010", "Water.0001", "Water.0004", "Water.0005", "WheresWaldo.0000",
@@ -59,7 +60,8 @@ COMBINATIONS = {
 }
 FEATURE_SETS = {"table1": ("mean", "var"), "table2": ("mean", "var", "contrast")}
 
-# paper results (%), for comparison: {PAPER[table][id] = (vistex, brodatz, usptex)} 
+# paper results (%), for comparison: {PAPER[table][id] = (vistex, brodatz, usptex)}
+PAPER_COLUMNS = ("vistex", "brodatz", "usptex")
 # type: dict[str: dict[int: tuple(int, int, int)]]
 PAPER = {
     "table1": {
