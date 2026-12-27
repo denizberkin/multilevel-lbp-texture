@@ -1,5 +1,6 @@
-"""Usage: python scripts/plot_report_figures.py -> figures/*.pdf, *.png"""
+"""Usage: python scripts/plot_report_figures.py -> figures/, presentation/figures/"""
 import csv
+from pathlib import Path
 
 import matplotlib
 
@@ -13,6 +14,7 @@ from mlbp.lbp import multilevel_maps
 from mlbp.preprocess import crops, read_gray, tile
 
 FIGURES = ROOT / "figures"
+SLIDE_FIGURES = ROOT / "presentation" / "figures"  # used only by the slides
 OURS = "#1757ac"
 ORANGE = "#f4a06a"
 PAPER = ORANGE
@@ -37,9 +39,9 @@ plt.rcParams.update({
 })
 
 
-def save(fig: plt.Figure, name: str) -> None:
+def save(fig: plt.Figure, name: str, folder: Path = FIGURES) -> None:
     for ext in ("pdf", "png"):  # png for the README
-        fig.savefig(FIGURES / f"{name}.{ext}", bbox_inches="tight", pad_inches=0.02,
+        fig.savefig(folder / f"{name}.{ext}", bbox_inches="tight", pad_inches=0.02,
                     dpi=150)
     plt.close(fig)
 
@@ -132,13 +134,13 @@ def plot_starts() -> None:
         show(ax, maps[1 + start])
         ax.set_title(f"start {start}", fontsize=8)
     fig.subplots_adjust(wspace=0.05, hspace=0.3)
-    save(fig, "starts")
+    save(fig, "starts", SLIDE_FIGURES)
 
 
 def save_thumbnails() -> None:
     maps = multilevel_maps(example_image())
-    folder = FIGURES / "thumbs"
-    folder.mkdir(exist_ok=True)
+    folder = SLIDE_FIGURES / "thumbs"
+    folder.mkdir(parents=True, exist_ok=True)
     plt.imsave(folder / "l0.png", maps[0], cmap="gray", vmin=0, vmax=255)
     for start in range(8):
         plt.imsave(folder / f"l1_{start}.png", maps[1 + start], cmap="gray")
@@ -230,6 +232,7 @@ def plot_subsets() -> None:
 
 def main() -> None:
     FIGURES.mkdir(exist_ok=True)
+    SLIDE_FIGURES.mkdir(exist_ok=True)
     plot_datasets()
     plot_levels()
     plot_feature_example()
