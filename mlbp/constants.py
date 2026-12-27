@@ -13,12 +13,30 @@ BRODATZ_CROP = 200
 BRODATZ_CROPS_PER_PLATE = 10
 
 # Paper's subsets (54 Vistex images, 40 Brodatz plates) aren't listed in paper or refs.
-# None = use every downloaded file; else names without extension, e.g. "Bark.0000", "D1".
-# Changing these: bump FEATURE_VERSION (or delete cache/).
-VISTEX_IMAGES: tuple[str, ...] | None = None
-BRODATZ_PLATES: tuple[str, ...] | None = None
+# Fixed reproducible seed=42 (np.random.default_rng(42)) subsets matching results/subset_selection.json.
+# Set to None to use every downloaded file instead. Changing these: bump FEATURE_VERSION (or delete cache/).
+VISTEX_IMAGES: tuple[str, ...] | None = (
+    "Bark.0009", "Bark.0010", "Bark.0011", "Brick.0000", "Brick.0003",
+    "Buildings.0002", "Buildings.0003", "Buildings.0010", "Fabric.0007", "Fabric.0015",
+    "Fabric.0016", "Flowers.0000", "Flowers.0001", "Flowers.0004", "Flowers.0005",
+    "Food.0000", "Food.0001", "Food.0002", "Food.0003", "Food.0004",
+    "Food.0008", "Grass.0000", "Grass.0002", "Leaves.0003", "Leaves.0006",
+    "Leaves.0011", "Leaves.0013", "Leaves.0014", "Metal.0001", "Misc.0000",
+    "Misc.0001", "Paintings.11.0000", "Paintings.11.0002", "Paintings.11.0003", "Paintings.41.0000",
+    "Paintings.41.0001", "Sand.0001", "Sand.0003", "Sand.0006", "Stone.0001",
+    "Stone.0003", "Terrain.0000", "Terrain.0004", "Terrain.0007", "Tile.0001",
+    "Tile.0010", "Water.0001", "Water.0004", "Water.0005", "WheresWaldo.0000",
+    "WheresWaldo.0001", "WheresWaldo.0002", "Wood.0000", "Wood.0002",
+)
+BRODATZ_PLATES: tuple[str, ...] | None = (
+    "D7", "D8", "D10", "D12", "D18", "D19", "D25", "D32",
+    "D34", "D36", "D41", "D42", "D45", "D46", "D47", "D48",
+    "D50", "D56", "D57", "D58", "D60", "D63", "D64", "D66",
+    "D68", "D70", "D72", "D77", "D79", "D82", "D83", "D87",
+    "D90", "D91", "D92", "D94", "D96", "D97", "D103", "D108",
+)
 
-FEATURE_VERSION = 1  # bump when features change, invalidates cache/
+FEATURE_VERSION = 2  # bump when features or subsets change, invalidates cache/
 
 N_STARTS = 8  # LBP starting points = maps per level
 N_MAPS = 73  # 1 + 8 + 64
