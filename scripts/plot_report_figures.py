@@ -1,4 +1,4 @@
-"""Usage: python scripts/plot_report_figures.py -> figures/*.pdf for report and slides"""
+"""Usage: python scripts/plot_report_figures.py -> figures/*.pdf, *.png"""
 import csv
 
 import matplotlib
@@ -13,8 +13,8 @@ from mlbp.lbp import multilevel_maps
 from mlbp.preprocess import crops, read_gray, tile
 
 FIGURES = ROOT / "figures"
-OURS = "#257de0"
-ORANGE = "#f47230"
+OURS = "#1757ac"
+ORANGE = "#f4a06a"
 PAPER = ORANGE
 TEXT = "#191919"
 MUTED = "#666666"
@@ -38,7 +38,9 @@ plt.rcParams.update({
 
 
 def save(fig: plt.Figure, name: str) -> None:
-    fig.savefig(FIGURES / f"{name}.pdf", bbox_inches="tight", pad_inches=0.02)
+    for ext in ("pdf", "png"):  # png for the README
+        fig.savefig(FIGURES / f"{name}.{ext}", bbox_inches="tight", pad_inches=0.02,
+                    dpi=150)
     plt.close(fig)
 
 
