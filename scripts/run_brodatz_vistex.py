@@ -1,16 +1,5 @@
-"""Run reproducible Brodatz & VisTex subset and full-dataset evaluations.
-
-Usage:
-    python scripts/run_brodatz_vistex.py [target ...]
-
-Targets (all run by default):
-    brodatz_subset40            40 seed=42 plates x 10 crops (400 samples)
-    brodatz_subset40_nooverlap  same 40 plates x 9 non-overlapping 200x200 tiles (360 samples)
-    brodatz_full111             all 111 plates x 10 crops (1110 samples)
-    vistex_subset54             54 seed=42 images x 16 tiles (864 samples)
-    vistex_full167              all 167 images x 16 tiles (2672 samples)
-
-Writes results/subset_selection.json plus <target>_results.{csv,md} and <target>_comparison.png.
+"""Usage: python scripts/run_brodatz_vistex.py [target ...]
+Targets: see ALL_TARGETS (default: all) -> results/<target>_results.*
 """
 
 import json

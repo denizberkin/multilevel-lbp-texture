@@ -1,10 +1,5 @@
-"""
-Extract the 219 features of each dataset and cache them. Does not need the classifier.
-
-Usage: python scripts/extract_features.py [vistex brodatz usptex]
-
-Writes cache/<dataset>_v<FEATURE_VERSION>.npz   all images, read back with cache.load(dataset)
-       results/sample_features_<dataset>.csv    first image only, one row per map
+"""Usage: python scripts/extract_features.py [vistex brodatz usptex]
+-> cache/<dataset>_v<N>.npz, results/sample_features_<dataset>.csv
 """
 import csv
 import sys
@@ -25,7 +20,8 @@ def save_sample(name: str, features: np.ndarray) -> None:
         writer.writerow(["level", "map", *STATS])
         for level, maps in LEVEL_MAPS.items():
             for k in maps:
-                writer.writerow([level, k, *(f"{v:.4f}" for v in features[3 * k:3 * k + 3])])
+                values = features[3 * k:3 * k + 3]
+                writer.writerow([level, k, *(f"{v:.4f}" for v in values)])
 
 
 def main(datasets: list[str]) -> None:
