@@ -6,8 +6,12 @@ __pycache__/
 data/
 cache/
 docs/
+presentation/manim/media/
+presentation/manim/slides/
+presentation/deck_assets/
 
 # files
+*.html
 *.log
 *.docx
 *_ignore*

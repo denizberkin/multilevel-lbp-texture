@@ -1,0 +1,47 @@
+\documentclass[beamer,11pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\begin{document}
+\begin{standaloneframe}
+  $\displaystyle \text{LBP}_{P,R} = \sum_{p=0}^{P-1} H(g_p - g_c)\,2^p$
+\end{standaloneframe}
+\begin{standaloneframe}
+  $\displaystyle H(x) = \begin{cases} 1 & x \ge 0 \\ 0 & x < 0 \end{cases}$
+\end{standaloneframe}
+\begin{standaloneframe}
+  \small $g_c$: centre pixel, \quad $g_p$: neighbours $p = 0, \dots, P-1$,
+  \quad here $P = 8$, $R = 1$
+\end{standaloneframe}
+\begin{standaloneframe}
+  $\ge$ centre?
+\end{standaloneframe}
+\begin{standaloneframe}
+  $\mu = \sum_i i\,p(i)$
+\end{standaloneframe}
+\begin{standaloneframe}
+  $\sigma^2 = \sum_i (i-\mu)^2\,p(i)$
+\end{standaloneframe}
+\begin{standaloneframe}
+  $c = \sum_i i^2\,p(i)$
+\end{standaloneframe}
+\begin{standaloneframe}
+  \large $g_k(\mathbf x) = \mathbf x^\top\Sigma^{+}\boldsymbol\mu_k
+    - \tfrac12\boldsymbol\mu_k^\top\Sigma^{+}\boldsymbol\mu_k$
+\end{standaloneframe}
+\begin{standaloneframe}
+  \large $\Sigma^{+}$
+\end{standaloneframe}
+\begin{standaloneframe}
+  \small $\sum i^2 p(i)$
+\end{standaloneframe}
+\begin{standaloneframe}
+  $\text{energy} = \sum_i p(i)^2$
+\end{standaloneframe}
+\begin{standaloneframe}
+  $\text{entropy} = -\sum_i p(i)\log_2 p(i)$
+\end{standaloneframe}
+\begin{standaloneframe}
+  \Large\bfseries More features $\neq$ better
+\end{standaloneframe}
+\end{document}
