@@ -7,7 +7,7 @@
 \usetikzlibrary{positioning,arrows.meta,calc}
 \graphicspath{{figures/}{../figures/}{assets/}}
 
-% ---------- colours ----------
+% ---------- colors ----------
 \definecolor{navy}{HTML}{0B2D5B}
 \definecolor{accent}{HTML}{257DE0}
 \definecolor{orange}{HTML}{F47230}
@@ -106,7 +106,7 @@
 
 \title{Texture Classification with Multi-level Local Binary Patterns}
 \subtitle{A from-scratch implementation of Backes, EUSIPCO 2024}
-\author{Author One \and Author Two \and Author Three}
+\author{Berkin Deniz Kahya \and Ahmet Baran \"Unal \and An\i{}l Can Eren}
 \institute{BLG527E Machine Learning \textbullet{} Istanbul Technical University}
 \date{January 2027}
 
@@ -228,7 +228,7 @@
     \fill[accent!25] (1,-1) rectangle (2,-2);
     \draw[muted] (1,-1) rectangle (2,-2);
     \node[font=\large\bfseries] at (1.5,-1.5) {100};
-    \draw[flow] (3.4,-1.5) -- node[above,font=\normalsize] {$\ge$ centre?} (5.6,-1.5);
+    \draw[flow] (3.4,-1.5) -- node[above,font=\normalsize] {$\ge$ center?} (5.6,-1.5);
     \foreach \b/\r/\c in {0/0/0,1/0/1,0/0/2,1/1/2,1/2/2,0/2/1,1/2/0,0/1/0} {
       \ifnum\b=1 \fill[navy] (6+\c,-\r) rectangle ++(1,-1);
         \node[text=white,font=\large\bfseries] at (6.5+\c,-\r-0.5) {1};
@@ -247,11 +247,11 @@
 
   \vspace{0.4cm}
   {\color{navy}$\displaystyle
-    \text{LBP}_{P,R} = \sum_{p=0}^{P-1} H(g_p - g_c)\,2^p
+    \text{LBP}_{P,R} = \sum_{p=0}^{P-1} s(g_p - g_c)\,2^p
     \qquad
-    H(x) = \begin{cases} 1 & x \ge 0 \\ 0 & x < 0 \end{cases}$\par}
+    s(x) = \begin{cases} 1 & x \ge 0 \\ 0 & x < 0 \end{cases}$\par}
   \vspace{2pt}
-  {\small\color{muted}$g_c$: centre pixel, \quad $g_p$: neighbours $p = 0, \dots, P-1$,
+  {\small\color{muted}$g_c$: center pixel, \quad $g_p$: neighbors $p = 0, \dots, P-1$,
     \quad here $P = 8$, $R = 1$\par}
 \end{frame}
 
@@ -313,7 +313,7 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{LDA Classifier}{leave-one-out tested}
+\begin{frame}{LDA Classifier}{leave-one-out, equal priors}
   \begin{columns}[c]
     \begin{column}{0.48\textwidth}
       \centering
@@ -373,7 +373,7 @@
   {\color{muted}accuracy (\%)}
 \end{frame}
 
-\begin{frame}{All level combinations}
+\begin{frame}{All level combinations}{mean + variance + contrast (paper's Table II)}
   \vspace{0.2cm}
   \centering
   \includegraphics[width=0.98\linewidth]{results_table2}
@@ -387,14 +387,14 @@
   \end{tabular}
 \end{frame}
 
-\begin{frame}{Vistex subset missing}{54/167 classes undecided}
+\begin{frame}{Vistex subset missing}{54/167 classes unlisted}
   \begin{columns}[c]
     \begin{column}{0.6\textwidth}
       \includegraphics[width=\linewidth]{subsets}
     \end{column}
     \begin{column}{0.38\textwidth}
       \centering
-      {\color{navy}\bfseries paper does not state which subset used\par}
+      {\color{navy}\bfseries paper does not state which subset was used\par}
       \vspace{0.6cm}
       {\color{muted}results vary between:\par}
       \vspace{0.1cm}
@@ -414,9 +414,9 @@
   \begin{tikzpicture}
     \foreach \i/\q/\a in {0/Which classes?/{random, seed 42},
                           1/Contrast formula?/$\sum i^2 p(i)$,
-                          2/First neighbour?/top-left,
+                          2/Starting pixel?/top-left,
                           3/Image borders?/zero padding,
-                          4/{Train/test split?}/leave-one-out} {
+                          4/{Train/test split?}/{leave-one-out, equal priors}} {
       \node[fill=faint,rounded corners=6pt,minimum width=2.6cm,minimum height=3.2cm]
         (q\i) at (\i*2.85,0) {};
       \node[font=\bfseries\fontsize{30}{30}\selectfont,text=orange]
