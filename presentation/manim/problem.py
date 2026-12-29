@@ -8,7 +8,8 @@ from deck import (ACCENT, CM, INK, MUTED, NAVY, DeckSlide, card, flow, on_baseli
 TITLE = ("Implementation of", "Texture Classification with",
          "Multi-level Local Binary Patterns")
 SUBTITLE = "A from-scratch re-implementation of Backes, EUSIPCO 2024"
-AUTHORS = ("Berkin Deniz Kahya", "Ahmet Baran Ünal", "Anıl Can Eren")
+AUTHORS = (("Berkin Deniz Kahya", "504251553"), ("Ahmet Baran Ünal", "514261002"),
+           ("Anıl Can Eren", "STUDENT_ID"))
 INFO = "BLG527E Machine Learning • Istanbul Technical University • January 2027"
 TOPICS = (("Problem", ("texture data",)), ("Method", ("LBP → stats", "→ LDA")),
           ("Results", ("ours vs paper",)), ("Takeaways", ("challenges", "& lessons")))
@@ -37,10 +38,10 @@ class Title(DeckSlide):
                          for i, line in enumerate(TITLE)])
         sub = line_at(SUBTITLE, 1.137, 4.367, color=ACCENT)
         authors = VGroup()
-        for i, name in enumerate(AUTHORS):
+        for i, (name, student_id) in enumerate(AUTHORS):
             y = 5.41 + 0.55 * i
             authors.add(line_at(name, 1.17, y, color=INK))
-            authors.add(line_at("STUDENT_ID", 4.817, y))
+            authors.add(line_at(student_id, 4.817, y))
         info = text(INFO, 10, MUTED).move_to(page(0.6, 9 - 1.45), aligned_edge=LEFT)
         thumbs = [self.thumb(k, m) for k, m in ((2, 9), (1, 1), (0, 0))]
         self.play(LaggedStart(*[FadeIn(line, shift=UP * 0.2) for line in lines],
