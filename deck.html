@@ -1,0 +1,554 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <title>Manim Slides</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reveal.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/theme/black.css">
+
+    <!-- Theme used for syntax highlighting of code -->
+    <!-- <link rel="stylesheet" href="lib/css/zenburn.css"> -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/plugin/highlight/zenburn.css">
+    <!-- <link rel="stylesheet" href="index.css"> -->
+  </head>
+
+  <body>
+    <div class="reveal">
+      <div class="slides">
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s00_3fed9fcf7ca2661e.mp4"
+          data-background-video-muted
+          >
+            <aside class="notes" data-markdown>Hi, we are Berkin Deniz Kahya, Ahmet Baran Ünal and Anıl Can Eren. We implemented from scratch the EUSIPCO 2024 paper by Backes on texture classification with multi-level local binary patterns.</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s01_391b28b5e529c7ab.mp4"
+          >
+            <aside class="notes" data-markdown>We cover the problem, the method, our results next to the paper's, and what we learned.</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s02_e2997a8c491c5332.mp4"
+          >
+            <aside class="notes" data-markdown>The task: given a small image, say which texture it shows.</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s02_e232894325df9cba.mp4"
+          >
+            <aside class="notes" data-markdown>The paper uses three datasets: 54 classes from Vistex, 191 from USPTex and 40 from Brodatz.</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s03_481ebdd1cca2032c.mp4"
+          >
+            <aside class="notes" data-markdown>From one image we compute 73 local binary pattern maps.</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s03_82d5948a939fd63b.mp4"
+          >
+            <aside class="notes" data-markdown>From each map we take a few histogram statistics, 219 numbers in total.</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s03_a8b7a30f58f77858.mp4"
+          >
+            <aside class="notes" data-markdown>A linear discriminant analysis classifier then predicts the class.</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s04_bccc29fcb99457ec.mp4"
+          >
+            <aside class="notes" data-markdown>A local binary pattern describes a pixel by its neighbours.</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s04_75d8780804ebb962.mp4"
+          >
+            <aside class="notes" data-markdown>A neighbour gets a 1 if it is at least as bright as the centre, otherwise a 0.</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s04_2f09e651a9061c64.mp4"
+          >
+            <aside class="notes" data-markdown>Reading the bits clockwise from the top-left gives an 8-bit code, here 90.</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s04_48f545411ee2842f.mp4"
+          >
+            <aside class="notes" data-markdown>The formula says the same, with H a step function.</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s04_6390808d629cd14c.mp4"
+          >
+            <aside class="notes" data-markdown>Doing this for every pixel gives a new image, the LBP map.</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s05_024dadc5f7de4127.mp4"
+          >
+            <aside class="notes" data-markdown>The first trick: the code can start at any neighbour.</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s05_9656ba083086171f.mp4"
+          >
+            <aside class="notes" data-markdown>Each new start rotates the bits, so the same pixel gets a different number.</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s05_91e3ba678643e966.mp4"
+          >
+            <aside class="notes" data-markdown>8 starts give 8 different maps.</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s06_5811fdc4473500cd.mp4"
+          >
+            <aside class="notes" data-markdown>The second trick: an LBP map is also an image, so we apply LBP again. The image is level 0,</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s06_5b052ddb95a5dc55.mp4"
+          >
+            <aside class="notes" data-markdown>its 8 maps are level 1,</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s06_80d4277dd9248a79.mp4"
+          >
+            <aside class="notes" data-markdown>and their maps give 64 at level 2.</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s06_326f342f110f2a7d.mp4"
+          >
+            <aside class="notes" data-markdown>73 maps in total.</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s07_5fffd418a847562a.mp4"
+          >
+            <aside class="notes" data-markdown>For each map we take the histogram of its 256 codes and three numbers from it: mean, variance and contrast.</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s07_1f525c73e4404fdf.mp4"
+          >
+            <aside class="notes" data-markdown>Mean and variance give 146 features, as in the paper's Table I; adding contrast gives 219, as in Table II.</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s08_91a9ab842900cc8c.mp4"
+          >
+            <aside class="notes" data-markdown>The classifier is linear discriminant analysis, which we wrote in NumPy.</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s08_3d0b447f6f0bd128.mp4"
+          >
+            <aside class="notes" data-markdown>Each class is a Gaussian, and all classes share one covariance.</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s08_8ada134e08a396d9.mp4"
+          >
+            <aside class="notes" data-markdown>Level-2 features are linearly dependent, so we use the pseudo-inverse of that matrix.</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s08_5e847c5afe4c2595.mp4"
+          >
+            <aside class="notes" data-markdown>We test with leave-one-out: train on all images but one, test on it, and repeat for every image.</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s09_c3a6d90994c24a2c.mp4"
+          >
+            <aside class="notes" data-markdown>With all levels and all three statistics, we get 93.6 percent on USPTex and 99.5 on Brodatz, both slightly above the paper.</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s09_0c14a7c816ecb08c.mp4"
+          >
+            <aside class="notes" data-markdown>On Vistex we get 95.6 against 99.5. We will come back to that.</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s10_d12e1f51454e482a.mp4"
+          >
+            <aside class="notes" data-markdown>Here are all seven level combinations: orange is the paper, blue is ours.</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s10_fe34ed882f1dc03c.mp4"
+          >
+            <aside class="notes" data-markdown>On USPTex every value is within 1.6 points.</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s10_550b66cc13e68960.mp4"
+          >
+            <aside class="notes" data-markdown>The trends hold everywhere: level 0 alone is weak, level 2 is strong, and all three levels together are best or close to it.</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s11_9ab73e769bd50daf.mp4"
+          >
+            <aside class="notes" data-markdown>Why is Vistex lower? The paper uses 54 of the 167 Vistex classes but does not say which, so we picked them at random.</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s11_eb3a61aa077f53d2.mp4"
+          >
+            <aside class="notes" data-markdown>On 20 other random subsets the accuracy goes from 85 to 96 percent, never 99.5.</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s11_e0888376afbc10fe.mp4"
+          >
+            <aside class="notes" data-markdown>So the gap can come from the class choice alone.</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s12_e0e74b816de36a21.mp4"
+          >
+            <aside class="notes" data-markdown>Our main challenge: the paper leaves several details open. Which classes, the contrast formula, the first neighbour, the image borders and the test split.</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s12_bfd3eeb266859114.mp4"
+          >
+            <aside class="notes" data-markdown>The cards show our choices.</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s12_781626af82e317b7.mp4"
+          >
+            <aside class="notes" data-markdown>Our level-0 result matches the paper to the second decimal, which confirms the contrast formula.</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s13_312ec31fb578b557.mp4"
+          >
+            <aside class="notes" data-markdown>Why not the usual energy or entropy?</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s13_105a2fbbfff4f29e.mp4"
+          >
+            <aside class="notes" data-markdown>A new start bit only renames the codes, so the 8 histograms have the same bars in a different order.</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s13_39d90dbbc156df20.mp4"
+          >
+            <aside class="notes" data-markdown>Energy and entropy ignore the order, so they are equal for all 8 maps.</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s13_6f7ef657f8d920f8.mp4"
+          >
+            <aside class="notes" data-markdown>Mean and variance depend on where the bars are, so they differ.</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s14_693892a01515ebde.mp4"
+          >
+            <aside class="notes" data-markdown>And more features do not always help: level 1 plus 2 has 216 features, but it is less accurate than level 0 plus 2 with 195.</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s14_b4fbfefa5768acd5.mp4"
+          >
+            <aside class="notes" data-markdown>Most of the information is in level 2.</aside>
+        </section>
+        <section
+          data-background-size='contain'
+          data-background-color="white"
+          data-background-video="deck_assets/s15_b178f7ae659bb0e6.mp4"
+          >
+            <aside class="notes" data-markdown>That was our project. Thank you for watching.</aside>
+        </section>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/reveal.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/plugin/notes.js"></script>
+
+    <!-- To include plugins, see: https://revealjs.com/plugins/ -->
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@6.0.1/dist/plugin/markdown.js"></script>
+
+    <!-- <script src="index.js"></script> -->
+    <script>
+      Reveal.initialize({
+        /// The list of RevealJS plugins.
+        plugins: [ RevealMarkdown, RevealNotes ],
+        // The "normal" size of the presentation, aspect ratio will
+        // be preserved when the presentation is scaled to fit different
+        // resolutions. Can be specified using percentage units.
+        width: '100%',
+        height: '100%',
+        // Factor of the display size that should remain empty around
+        // the content
+        margin: 0.04,
+        // Bounds for smallest/largest possible scale to apply to content
+        minScale: 0.2,
+        maxScale: 2.0,
+        // Display presentation control arrows
+        controls: false,
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: true,
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'bottom-right',
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+        // Display a presentation progress bar
+        progress: false,
+        // Display the page number of the current slide
+        // - true:    Show slide number
+        // - false:   Hide slide number
+        //
+        // Can optionally be set as a string that specifies the number formatting:
+        // - "h.v":   Horizontal . vertical slide number (default)
+        // - "h/v":   Horizontal / vertical slide number
+        // - "c":   Flattened slide number
+        // - "c/t":   Flattened slide number / total slides
+        //
+        // Alternatively, you can provide a function that returns the slide
+        // number for the current slide. The function should take in a slide
+        // object and return an array with one string [slideNumber] or
+        // three strings [n1,delimiter,n2]. See #formatSlideNumber().
+        slideNumber: false,
+        // Can be used to limit the contexts in which the slide number appears
+        // - "all":      Always show the slide number
+        // - "print":    Only when printing to PDF
+        // - "speaker":  Only in the speaker view
+        showSlideNumber: 'all',
+        // Use 1 based indexing for # links to match slide number (default is zero
+        // based)
+        hashOneBasedIndex: false,
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: false,
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: false,
+        // Enable support for jump-to-slide navigation shortcuts
+        jumpToSlide: true,
+        // Push each slide change to the browser history.  Implies `hash: true`
+        history: false,
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+        // Optional function that blocks keyboard events when retuning false
+        //
+        // If you set this to 'focused', we will only capture keyboard events
+        // for embedded decks when they are in focus
+        keyboardCondition: null,
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+        // Enable the slide overview mode
+        overview: true,
+        // Vertical centering of slides
+        center: true,
+        // Enables touch navigation on devices with touch input
+        touch: true,
+        // Loop the presentation
+        loop: false,
+        // Change the presentation direction to be RTL
+        rtl: false,
+        // Changes the behavior of our navigation directions.
+        //
+        // "default"
+        // Left/right arrow keys step between horizontal slides, up/down
+        // arrow keys step between vertical slides. Space key steps through
+        // all slides (both horizontal and vertical).
+        //
+        // "linear"
+        // Removes the up/down arrows. Left/right arrows step through all
+        // slides (both horizontal and vertical).
+        //
+        // "grid"
+        // When this is enabled, stepping left/right from a vertical stack
+        // to an adjacent vertical stack will land you at the same vertical
+        // index.
+        //
+        // Consider a deck with six slides ordered in two vertical stacks:
+        // 1.1    2.1
+        // 1.2    2.2
+        // 1.3    2.3
+        //
+        // If you're on slide 1.3 and navigate right, you will normally move
+        // from 1.3 -> 2.1. If "grid" is used, the same navigation takes you
+        // from 1.3 -> 2.3.
+        navigationMode: 'default',
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+        // Turns fragments on and off globally
+        fragments: true,
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: true,
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+        // Flags if we should show a help overlay when the question-mark
+        // key is pressed
+        help: true,
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+        // Global override for autolaying embedded media (video/audio/iframe)
+        // - null:   Media will only autoplay if data-autoplay is present
+        // - true:   All media will autoplay, regardless of individual setting
+        // - false:  No media will autoplay, regardless of individual setting
+        autoPlayMedia: null,
+        // Global override for preloading lazy-loaded iframes
+        // - null:   Iframes with data-src AND data-preload will be loaded when within
+        //           the viewDistance, iframes with only data-src will be loaded when visible
+        // - true:   All iframes with data-src will be loaded when within the viewDistance
+        // - false:  All iframes with data-src will be loaded only when visible
+        preloadIframes: null,
+        // Can be used to globally disable auto-animation
+        autoAnimate: true,
+        // Optionally provide a custom element matcher that will be
+        // used to dictate which elements we can animate between.
+        autoAnimateMatcher: null,
+        // Default settings for our auto-animate transitions, can be
+        // overridden per-slide or per-element via data arguments
+        autoAnimateEasing: 'ease',
+        autoAnimateDuration: 1.0,
+        autoAnimateUnmatched: true,
+        // CSS properties that can be auto-animated. Position & scale
+        // is matched separately so there's no need to include styles
+        // like top/right/bottom/left, width/height or margin.
+        autoAnimateStyles: ['opacity', 'color', 'background-color', 'padding', 'font-size', 'line-height', 'letter-spacing', 'border-width', 'border-color', 'border-radius', 'outline', 'outline-offset'],
+        // Controls automatic progression to the next slide
+        // - 0:      Auto-sliding only happens if the data-autoslide HTML attribute
+        //           is present on the current slide or fragment
+        // - 1+:     All slides will progress automatically at the given interval
+        // - false:  No auto-sliding, even if data-autoslide is present
+        autoSlide: 0,
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+        // Use this method for navigation when auto-sliding (defaults to navigateNext)
+        autoSlideMethod: null,
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+        // Opens links in an iframe preview overlay
+        // Add `data-preview-link` and `data-preview-link="false"` to customize each link
+        // individually
+        previewLinks: false,
+        // Exposes the reveal.js API through window.postMessage
+        postMessage: true,
+        // Dispatches all reveal.js events to the parent window through postMessage
+        postMessageEvents: false,
+        // Focuses body when page changes visibility to ensure keyboard shortcuts work
+        focusBodyOnPageVisibilityChange: true,
+        // Transition style
+        transition: 'none', // none/fade/slide/convex/concave/zoom
+        // Transition speed
+        transitionSpeed: 'default', // default/fast/slow
+        // Transition style for full page slide backgrounds
+        backgroundTransition: 'none', // none/fade/slide/convex/concave/zoom
+        // The maximum number of pages a single slide can expand onto when printing
+        // to PDF, unlimited by default
+        pdfMaxPagesPerSlide: Number.POSITIVE_INFINITY,
+        // Prints each fragment on a separate slide
+        pdfSeparateFragments: true,
+        // Offset used to reduce the height of content within exported PDF pages.
+        // This exists to account for environment differences based on how you
+        // print to PDF. CLI printing options, like phantomjs and wkpdf, can end
+        // on precisely the total height of the document whereas in-browser
+        // printing has to end one pixel before.
+        pdfPageHeightOffset: -1,
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+        // The display mode that will be used to show slides
+        display: 'block',
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000
+      });
+      // Override SPACE to play / pause the video
+      Reveal.addKeyBinding(
+        {
+          keyCode: 32,
+          key: 'SPACE',
+          description: 'Play / pause video'
+        },
+        () => {
+          var currentVideos = Reveal.getCurrentSlide().slideBackgroundContentElement.getElementsByTagName("video");
+          if (currentVideos.length > 0) {
+            if (currentVideos[0].paused == true) currentVideos[0].play();
+            else currentVideos[0].pause();
+          } else {
+            Reveal.next();
+          }
+        }
+      );
+    </script>
+  </body>
+</html>
