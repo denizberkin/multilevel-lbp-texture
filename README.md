@@ -108,20 +108,17 @@ cache/                  cached features (git-ignored)
 `presentation/manim/` has an animated version of the slides. It needs a conda env named
 `manim` with `manim` and `manim-slides` installed.
 
-```bash
-sh presentation/manim/deck.sh     # 1080p render, for the recording
-sh presentation/manim/deck.sh l   # quick low-quality preview
-```
-
-This writes `presentation/manim/slides/deck.html`, one file with all animations inside.
-Open it in a browser: arrow keys step through the slides, `S` opens the speaker notes.
-
-To rebuild only the html from the last render, without rendering again:
+First render the animations, then build the html from them:
 
 ```bash
-sh presentation/manim/deck.sh html
+sh presentation/manim/render.sh         # 1080p, for the recording
+sh presentation/manim/render.sh l       # quick low-quality preview
+sh presentation/manim/build.sh          # presentation/deck.html, all animations inside
+sh presentation/manim/build.sh linked   # smaller deck.html + presentation/deck_assets/
 ```
 
+Open `presentation/deck.html` in a browser: arrow keys step through the slides, `S` opens
+the speaker notes. The `linked` html only works next to its `deck_assets/` folder.
 
 ## Reference
 
