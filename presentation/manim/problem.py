@@ -9,7 +9,7 @@ TITLE = ("Implementation of", "Texture Classification with",
          "Multi-level Local Binary Patterns")
 SUBTITLE = "A from-scratch re-implementation of Backes, EUSIPCO 2024"
 AUTHORS = (("Berkin Deniz Kahya", "504251553"), ("Ahmet Baran Ünal", "514261002"),
-           ("Anıl Can Eren", "STUDENT_ID"))
+           ("Anıl Can Eren", "504261534"))
 INFO = "BLG527E Machine Learning • Istanbul Technical University • January 2027"
 TOPICS = (("Problem", ("texture data",)), ("Method", ("LBP → stats", "→ LDA")),
           ("Results", ("ours vs paper",)), ("Takeaways", ("challenges", "& lessons")))
