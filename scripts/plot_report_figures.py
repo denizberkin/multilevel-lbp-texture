@@ -7,6 +7,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from PIL import Image
 
 from mlbp.constants import BRODATZ_CROP, RAW_DIR, RESULTS_DIR, ROOT, VISTEX_TILE
 from mlbp.features import histogram, histogram_stats
@@ -142,10 +143,13 @@ def save_thumbnails() -> None:
     maps = multilevel_maps(example_image())
     folder = SLIDE_FIGURES / "thumbs"
     folder.mkdir(parents=True, exist_ok=True)
-    plt.imsave(folder / "l0.png", maps[0], cmap="gray", vmin=0, vmax=255)
+    Image.fromarray(maps[0]).save(folder / "l0.png")  # exact gray values, read by manim
     for start in range(8):
         plt.imsave(folder / f"l1_{start}.png", maps[1 + start], cmap="gray")
         plt.imsave(folder / f"l2_0_{start}.png", maps[9 + start], cmap="gray")
+    for name, images in dataset_samples().items():
+        for i, image in enumerate(images):
+            Image.fromarray(image).save(folder / f"{name.lower()}_{i}.png")
 
 
 def plot_rotation() -> None:
