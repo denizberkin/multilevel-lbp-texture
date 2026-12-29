@@ -102,6 +102,27 @@ data/raw/               downloaded datasets (git-ignored)
 cache/                  cached features (git-ignored)
 ```
 
+
+## Animated slides
+
+`presentation/manim/` has an animated version of the slides. It needs a conda env named
+`manim` with `manim` and `manim-slides` installed.
+
+```bash
+sh presentation/manim/deck.sh     # 1080p render, for the recording
+sh presentation/manim/deck.sh l   # quick low-quality preview
+```
+
+This writes `presentation/manim/slides/deck.html`, one file with all animations inside.
+Open it in a browser: arrow keys step through the slides, `S` opens the speaker notes.
+
+To rebuild only the html from the last render, without rendering again:
+
+```bash
+sh presentation/manim/deck.sh html
+```
+
+
 ## Reference
 
 A. R. Backes, "Texture Classification Using Features from Multi-level Local Binary Patterns," in *2024 32nd European Signal Processing Conference (EUSIPCO)*, Lyon, France, 2024, pp. 466–470, doi: [10.23919/EUSIPCO63174.2024.10715084](https://doi.org/10.23919/EUSIPCO63174.2024.10715084).
